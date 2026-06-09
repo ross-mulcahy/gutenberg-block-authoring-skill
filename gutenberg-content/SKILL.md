@@ -2,8 +2,9 @@
 name: gutenberg-block-authoring
 description: >
   Use when generating WordPress Gutenberg block markup for posts, pages, templates,
-  or patterns. Produces valid serialized block content that never triggers block
-  recovery or validation errors. Covers all core blocks, attributes, nesting rules,
+  or patterns for WordPress 7.0 and compatible Gutenberg releases. Produces valid
+  serialized block content that never triggers block recovery or validation errors.
+  Covers all core blocks, attributes, nesting rules,
   color/style patterns, content patterns (hero, CTA, FAQ), query loops, template
   blocks, and WordPress VIP constraints.
 allowed-tools: Read, Grep, Glob, Bash
@@ -12,6 +13,8 @@ allowed-tools: Read, Grep, Glob, Bash
 # Gutenberg Block Content Authoring
 
 Generate valid WordPress Gutenberg block markup that never triggers block recovery or validation errors.
+
+**Compatibility baseline:** WordPress 7.0 "Armstrong". The bundled `block-reference.json` is generated from the Gutenberg `wp/7.0` branch at commit `a2a354cf35e5b69c3330d6c1cfd42d8dc2efb9fd`, which WordPress.org identifies as the block editor source for WordPress 7.0.
 
 ---
 
@@ -69,10 +72,14 @@ Every Gutenberg post is stored as HTML with block delimiter comments.
 
 **Never insert any HTML comment that is not a valid Gutenberg block delimiter.**
 
-The ONLY valid comment syntax in Gutenberg serialized content is:
+The normal valid comment syntax in Gutenberg serialized content is:
 - `<!-- wp:block-name {"attr":"value"} -->` — block opening
 - `<!-- /wp:block-name -->` — block closing
 - `<!-- wp:block-name {"attr":"value"} /-->` — self-closing block
+
+Only two core blocks intentionally save non-delimiter comments inside their own paired block content:
+- `wp:more` saves `<!--more-->` or `<!--more Custom text-->`
+- `wp:nextpage` saves `<!--nextpage-->`
 
 Any other HTML comment — including section separators, labels, or dividers — is **invalid** and will break the block editor:
 
@@ -1346,6 +1353,59 @@ Block alignment (via `align` support):
 
 Alignment classes: `alignleft`, `aligncenter`, `alignright`, `alignwide`, `alignfull`.
 
+### WordPress 7.0 Visibility Metadata
+
+WordPress 7.0 supports viewport-specific visibility through `metadata.blockVisibility`. This is stored only in the JSON comment; the saved HTML stays the same.
+
+```html
+<!-- wp:paragraph {"metadata":{"blockVisibility":{"viewport":{"mobile":false}}}} -->
+<p>Hidden on mobile.</p>
+<!-- /wp:paragraph -->
+```
+
+Rules:
+- Hide everywhere: `"metadata":{"blockVisibility":false}`
+- Hide by viewport: `"metadata":{"blockVisibility":{"viewport":{"mobile":false,"tablet":true,"desktop":true}}}`
+- Supported viewport keys in WordPress 7.0: `mobile`, `tablet`, `desktop`
+- Do not treat `blockVisibility` as boolean-only; in 7.0 it may be `false` or an object.
+
+### WordPress 7.0 Block-Level Custom CSS
+
+Custom CSS for one block instance is stored in `style.css`. When present, the saved wrapper/outer element must include `has-custom-css`.
+
+```html
+<!-- wp:heading {"level":3,"style":{"css":"color: blue;\n"}} -->
+<h3 class="wp-block-heading has-custom-css">Styled by block CSS</h3>
+<!-- /wp:heading -->
+```
+
+Rules:
+- `style.css` contains declarations only. Do not include `<style>` tags.
+- Use `&` for nested selectors when needed, e.g. `"& a { text-decoration: underline; }\n"`.
+- Always include `has-custom-css` on the block's saved outer element when `style.css` is present.
+
+### WordPress 7.0 Dimensions and Typography Additions
+
+WordPress 7.0 adds standard `dimensions.width`, `dimensions.height`, and dimension presets for blocks that opt in. Use only the dimension keys supported by that block's `block.json`.
+
+```html
+<!-- wp:group {"style":{"dimensions":{"minHeight":"50vh"}},"layout":{"type":"constrained"}} -->
+<div class="wp-block-group" style="min-height:50vh">
+<!-- wp:paragraph -->
+<p>Tall section content.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:group -->
+```
+
+Paragraph also supports text columns and text indent in WordPress 7.0:
+
+```html
+<!-- wp:paragraph {"style":{"typography":{"textColumns":2,"textIndent":"2em"}}} -->
+<p style="column-count:2;text-indent:2em">Multi-column paragraph text with an indented first line.</p>
+<!-- /wp:paragraph -->
+```
+
 ### Spacing
 
 Padding and margin use the style object:
@@ -2111,6 +2171,39 @@ Search results:
 
 ---
 
+### wp:breadcrumbs
+
+WordPress 7.0 breadcrumb trail block. Server-rendered — self-closing.
+
+**Attributes:**
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| prefersTaxonomy | boolean | false | Prefer taxonomy trail for applicable single content |
+| separator | string | "/" | Separator rendered between items |
+| showHomeItem | boolean | true | |
+| showCurrentItem | boolean | true | |
+| showOnHomePage | boolean | false | |
+
+**Serialized markup:**
+
+```html
+<!-- wp:breadcrumbs /-->
+```
+
+Custom separator without current item:
+
+```html
+<!-- wp:breadcrumbs {"separator":"|","showCurrentItem":false} /-->
+```
+
+**Gotchas:**
+- The saved content is self-closing; PHP renders the `<nav>`, ordered list, links, current item, and separator style.
+- Breadcrumb output depends on query context (`postId`, `postType`, `templateSlug`) and current request.
+- `separator` is stored as an attribute, not as hand-written list markup.
+
+---
+
 ### wp:navigation
 
 Navigation menu block. Can reference a saved `wp_navigation` post via `ref` (self-closing) or contain inline links (paired).
@@ -2187,6 +2280,35 @@ Link to a specific page by ID:
 ```html
 <!-- wp:navigation-link {"label":"About Us","type":"page","id":42,"url":"/about-us","kind":"post-type"} /-->
 ```
+
+---
+
+### wp:navigation-overlay-close
+
+WordPress 7.0 close button for customizable navigation overlays. Server-rendered — self-closing.
+
+**Attributes:**
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| displayMode | string | "icon" | `"icon"`, `"text"`, or `"both"` |
+| text | string | "Close" | Used when displayMode includes text |
+
+**Serialized markup:**
+
+```html
+<!-- wp:navigation-overlay-close /-->
+```
+
+With text and icon:
+
+```html
+<!-- wp:navigation-overlay-close {"displayMode":"both","text":"Close menu"} /-->
+```
+
+**Gotchas:**
+- The saved post content is self-closing; PHP renders the `<button>`, close icon, optional text span, and wrapper attributes.
+- Use inside navigation overlay templates or patterns. Do not hand-author the rendered button HTML inside the block.
 
 ---
 
@@ -2578,7 +2700,121 @@ Auto-generated page navigation. Server-rendered — self-closing.
 
 ---
 
+### wp:icon
+
+WordPress 7.0 registered SVG icon block. Server-rendered — self-closing.
+
+**Attributes:**
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| icon | string | — | Registered icon name |
+| ariaLabel | string | — | Accessible label; omit for decorative icons |
+
+**Serialized markup:**
+
+```html
+<!-- wp:icon {"icon":"wordpress"} /-->
+```
+
+With an accessible label and custom size/color:
+
+```html
+<!-- wp:icon {"icon":"wordpress","ariaLabel":"WordPress","style":{"color":{"text":"#3858e9"},"dimensions":{"width":"32px"}}} /-->
+```
+
+**Gotchas:**
+- The icon must exist in the WordPress icon registry or render output is empty.
+- The saved block is self-closing; PHP injects the `<svg>` and wrapper `<div>`.
+- For decorative icons, omit `ariaLabel`; WordPress renders the SVG with `aria-hidden="true"`.
+
+---
+
 ## 6. Remaining Static Blocks (with save.js)
+
+### wp:accordion
+
+Accordion container introduced in WordPress 7.0. Paired block with `wp:accordion-item` children.
+
+**Attributes:**
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| iconPosition | string | "right" | `"left"` or `"right"` |
+| showIcon | boolean | true | |
+| autoclose | boolean | false | Close other items when one opens |
+| headingLevel | number | 3 | Default heading level passed to headings |
+
+**Serialized markup:**
+
+```html
+<!-- wp:accordion -->
+<div class="wp-block-accordion" role="group">
+<!-- wp:accordion-item -->
+<div class="wp-block-accordion-item">
+<!-- wp:accordion-heading {"title":"What is included?"} -->
+<h3 class="wp-block-accordion-heading"><button type="button" class="wp-block-accordion-heading__toggle"><span class="wp-block-accordion-heading__toggle-title">What is included?</span><span class="wp-block-accordion-heading__toggle-icon" aria-hidden="true">+</span></button></h3>
+<!-- /wp:accordion-heading -->
+<!-- wp:accordion-panel -->
+<div class="wp-block-accordion-panel" role="region">
+<!-- wp:paragraph -->
+<p>Everything needed to publish valid block content.</p>
+<!-- /wp:paragraph -->
+</div>
+<!-- /wp:accordion-panel -->
+</div>
+<!-- /wp:accordion-item -->
+</div>
+<!-- /wp:accordion -->
+```
+
+**Gotchas:**
+- `wp:accordion` only allows `wp:accordion-item`.
+- `wp:accordion-item` only allows `wp:accordion-heading` and `wp:accordion-panel`.
+- `wp:accordion-heading` saves a heading tag containing a `<button>`; do not replace it with a plain `wp:heading`.
+- Open items add `is-open` to the `wp:accordion-item` wrapper and use `"openByDefault":true`.
+
+---
+
+### wp:tabs
+
+Experimental tabbed interface in WordPress 7.0. Prefer editor-generated markup when possible.
+
+**Serialized markup:**
+
+```html
+<!-- wp:tabs {"activeTabIndex":0} -->
+<div class="wp-block-tabs">
+<!-- wp:tabs-menu -->
+<div class="wp-block-tabs-menu" role="tablist">
+<!-- wp:tabs-menu-item -->
+<button class="wp-block-tabs-menu-item wp-block-tabs-menu-item__template" type="button" role="tab"></button>
+<!-- /wp:tabs-menu-item -->
+</div>
+<!-- /wp:tabs-menu -->
+<!-- wp:tab-panel -->
+<div class="wp-block-tab-panel">
+<!-- wp:tab {"label":"Overview"} -->
+<section class="wp-block-tab" role="tabpanel">
+<!-- wp:paragraph -->
+<p>Overview tab content.</p>
+<!-- /wp:paragraph -->
+</section>
+<!-- /wp:tab -->
+</div>
+<!-- /wp:tab-panel -->
+</div>
+<!-- /wp:tabs -->
+```
+
+**Gotchas:**
+- `wp:tabs` accepts `wp:tabs-menu` and `wp:tab-panel`.
+- `wp:tabs-menu` accepts only `wp:tabs-menu-item`.
+- `wp:tab-panel` accepts only `wp:tab`.
+- `wp:tabs-menu-item` saves an empty template button; PHP/interactivity fills labels and state at render time.
+- This block family is marked experimental in WordPress 7.0; avoid for long-lived hand-authored content unless the project has accepted that risk.
+
+---
 
 ### wp:audio
 
@@ -3092,6 +3328,20 @@ When generating content for WordPress VIP environments:
 | `wp:comment-*` | Various comment parent blocks |
 | `wp:query-pagination-*` | `wp:query-pagination` |
 | `wp:comments-pagination-*` | `wp:comments-pagination` |
+| `wp:accordion-item` | `wp:accordion` |
+| `wp:accordion-heading` | `wp:accordion-item` |
+| `wp:accordion-panel` | `wp:accordion-item` |
+| `wp:tabs-menu` | `wp:tabs` |
+| `wp:tabs-menu-item` | `wp:tabs-menu` |
+| `wp:tab-panel` | `wp:tabs` |
+| `wp:tab` | `wp:tab-panel` |
+| `wp:form-input` | `wp:form` |
+| `wp:form-submit-button` | `wp:form` |
+| `wp:form-submission-notification` | `wp:form` |
+| `wp:term-template` | `wp:terms-query` |
+| `wp:term-name` | `wp:term-template` |
+| `wp:term-count` | `wp:term-template` |
+| `wp:term-description` | `wp:term-template` |
 
 ## 10. Quick Reference: Container Blocks (Accept Inner Blocks)
 
@@ -3118,26 +3368,39 @@ When generating content for WordPress VIP environments:
 | `wp:comments` | `wp:comments-title`, `wp:comment-template`, `wp:comments-pagination`, `wp:post-comments-form` |
 | `wp:comment-template` | Any block (iterates over comments) |
 | `wp:comments-pagination` | `wp:comments-pagination-previous`, `wp:comments-pagination-numbers`, `wp:comments-pagination-next` |
+| `wp:accordion` | `wp:accordion-item` |
+| `wp:accordion-item` | `wp:accordion-heading`, `wp:accordion-panel` |
+| `wp:accordion-panel` | Any block |
+| `wp:tabs` | `wp:tabs-menu`, `wp:tab-panel` |
+| `wp:tabs-menu` | `wp:tabs-menu-item` |
+| `wp:tab-panel` | `wp:tab` |
+| `wp:tab` | Any block |
+| `wp:form` | `wp:paragraph`, `wp:heading`, `wp:form-input`, `wp:form-submit-button`, `wp:form-submission-notification`, `wp:group`, `wp:columns` |
+| `wp:form-submit-button` | `wp:buttons`, `wp:button` |
+| `wp:terms-query` | `wp:term-template` and surrounding blocks |
+| `wp:term-template` | Any block, typically `wp:term-name`, `wp:term-count`, `wp:term-description` |
 
 ## 11. Quick Reference: Self-Closing vs Paired Blocks
 
 **Self-closing** (use `<!-- wp:name /-->`):
 - `wp:pattern`, `wp:template-part`
-- Server-rendered leaf blocks: `wp:post-title`, `wp:post-featured-image`, `wp:post-excerpt`, `wp:post-date`, `wp:post-terms`, `wp:post-content`, `wp:post-author-name`, `wp:post-navigation-link`, `wp:post-comments-form`
-- `wp:query-title`, `wp:query-pagination-previous`, `wp:query-pagination-numbers`, `wp:query-pagination-next`
-- `wp:comments-title`, `wp:avatar`, `wp:comment-author-name`, `wp:comment-date`, `wp:comment-content`, `wp:comment-reply-link`, `wp:comment-edit-link`, `wp:comments-pagination-previous`, `wp:comments-pagination-numbers`, `wp:comments-pagination-next`
-- `wp:site-title`, `wp:site-tagline`, `wp:site-logo`, `wp:search`, `wp:loginout`, `wp:page-list`
+- Server-rendered leaf blocks: `wp:breadcrumbs`, `wp:icon`, `wp:navigation-overlay-close`, `wp:home-link`, `wp:post-title`, `wp:post-featured-image`, `wp:post-excerpt`, `wp:post-date`, `wp:post-terms`, `wp:post-content`, `wp:post-author`, `wp:post-author-biography`, `wp:post-author-name`, `wp:post-comment`, `wp:post-comments-count`, `wp:post-comments-link`, `wp:post-navigation-link`, `wp:post-time-to-read`, `wp:post-comments-form`
+- `wp:query-title`, `wp:query-total`, `wp:query-pagination-previous`, `wp:query-pagination-numbers`, `wp:query-pagination-next`
+- `wp:comments-title`, `wp:avatar`, `wp:comment-author-avatar`, `wp:comment-author-name`, `wp:comment-date`, `wp:comment-content`, `wp:comment-reply-link`, `wp:comment-edit-link`, `wp:comments-pagination-previous`, `wp:comments-pagination-numbers`, `wp:comments-pagination-next`
+- `wp:site-title`, `wp:site-tagline`, `wp:site-logo`, `wp:search`, `wp:loginout`, `wp:page-list`, `wp:page-list-item`
 - `wp:navigation` (only when `ref` is set), `wp:navigation-link`, `wp:social-link`
 - `wp:latest-posts`, `wp:latest-comments`, `wp:categories`, `wp:archives`, `wp:tag-cloud`, `wp:rss`, `wp:calendar`
+- `wp:block`, `wp:footnotes`, `wp:math`, `wp:read-more`, `wp:table-of-contents`, `wp:term-count`, `wp:term-description`, `wp:term-name`
 
 **Paired with inner blocks** (server-rendered containers):
 - `wp:query`, `wp:post-template`, `wp:query-pagination`, `wp:query-no-results`
+- `wp:terms-query`, `wp:term-template`
 - `wp:navigation` (when `ref` is NOT set), `wp:navigation-submenu`
 - `wp:comments`, `wp:comment-template`, `wp:comments-pagination`
 - `wp:social-links`
 
 **Paired with HTML content** (static blocks with save.js):
-- All blocks that save HTML content: paragraph, heading, image, group, columns, column, cover, button, buttons, list, list-item, quote, pullquote, separator, media-text, table, html, shortcode, code, preformatted, verse, embed, gallery, spacer, details, file, audio, video, more, nextpage
+- All blocks that save HTML content: paragraph, heading, image, group, columns, column, cover, button, buttons, list, list-item, quote, pullquote, separator, media-text, table, html, shortcode, code, preformatted, verse, embed, gallery, spacer, details, file, audio, video, more, nextpage, accordion, accordion-item, accordion-heading, accordion-panel, tabs, tabs-menu, tabs-menu-item, tab-panel, tab, form, form-input, form-submit-button, form-submission-notification, text-columns
 
 ## 12. Common Default Color Slugs
 

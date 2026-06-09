@@ -1,6 +1,6 @@
 {
   "name": "gutenberg-block-authoring-skill",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A Claude Code skill for generating valid WordPress Gutenberg block markup",
   "scripts": {
     "validate": "node validate-blocks.js --skill",
@@ -16,6 +16,6 @@
   "license": "MIT",
   "type": "commonjs",
   "dependencies": {
-    "@wordpress/block-serialization-default-parser": "^5.41.0"
+    "@wordpress/block-serialization-default-parser": "^5.48.0"
   }
 }

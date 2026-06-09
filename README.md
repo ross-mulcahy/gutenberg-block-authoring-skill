@@ -1,6 +1,10 @@
 # gutenberg-block-authoring
 
-A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that generates valid WordPress Gutenberg block markup. Produces serialized content that pastes directly into the block editor without triggering block recovery or validation errors.
+A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that generates valid WordPress Gutenberg block markup for WordPress 7.0. Produces serialized content that pastes directly into the block editor without triggering block recovery or validation errors.
+
+## WordPress 7.0 Status
+
+This repo validates against the Gutenberg `wp/7.0` branch at `a2a354cf35e5b69c3330d6c1cfd42d8dc2efb9fd`, the source identified by WordPress.org for WordPress 7.0's block editor packages.
 
 ## Quick Start
 
@@ -24,6 +28,7 @@ The skill covers:
 - **Content patterns** — hero sections, CTAs, FAQs, pricing tables, image galleries
 - **Template patterns** — single post, archive, search, 404, header, footer
 - **Query loops** — `wp:query`, `wp:post-template`, pagination, taxonomy filters
+- **WordPress 7.0 additions** — viewport block visibility metadata, block-level custom CSS, breadcrumbs, icon, navigation overlay close, accordion, tabs, and terms query references
 - **Validated gotchas** — every rule was tested in a real Gutenberg editor and confirmed working
 
 ### Blocks Covered
@@ -102,17 +107,21 @@ node validate-blocks.js --skill
 - Missing `aria-describedby` on file block download buttons
 - Missing `has-alpha-channel-opacity` on separators
 - Missing `wp-element-button` on button inner elements
+- Invalid WordPress 7.0 `metadata.blockVisibility` viewport shape
+- Missing `has-custom-css` when `style.css` is set
 
 ### Full test suite
 
 To run the complete test suite against Gutenberg source:
 
 ```sh
-git clone --depth 1 https://github.com/WordPress/gutenberg.git /tmp/gutenberg
+git clone --depth 1 --branch wp/7.0 https://github.com/WordPress/gutenberg.git /tmp/gutenberg
 bash test.sh
 ```
 
 This runs schema extraction, SKILL.md validation, block parsing, and coverage reporting.
+
+Use `GUTENBERG_DIR=/path/to/gutenberg bash test.sh` to validate against a different checkout.
 
 ## Project Structure
 
@@ -143,6 +152,8 @@ These are real issues we discovered by testing generated markup in Gutenberg. Th
 | Missing `aria-describedby` on file blocks | Download button must reference the text link's id |
 | Top-level `align:"center"` for text | `align` is for wide/full only — text alignment uses `style.typography.textAlign` |
 | `textColor` on `<summary>` in details | Named slugs don't cascade — must use `style.color.text` hex |
+| `metadata.blockVisibility` assumed boolean | WordPress 7.0 also stores viewport visibility as an object |
+| `style.css` without `has-custom-css` | Block-level custom CSS requires the marker class on saved HTML |
 
 ## Contributing
 

@@ -15,7 +15,8 @@ const path = require('path');
 
 // --- Block.json schema loading (for attribute type checks) ---
 
-const BLOCK_LIB_SRC = '/tmp/gutenberg/packages/block-library/src';
+const GUTENBERG_DIR = process.env.GUTENBERG_DIR || '/tmp/gutenberg';
+const BLOCK_LIB_SRC = path.join(GUTENBERG_DIR, 'packages/block-library/src');
 let blockSchemas = {};
 
 function loadBlockSchemas() {
@@ -57,6 +58,27 @@ function validateParsedBlock(block, errors, blockIndex, depth = 0) {
   // 1b. Check for style.typography.color (does not exist in Gutenberg)
   if (attrs.style?.typography?.color) {
     errors.push({ block: block.blockName, level: 'error', msg: `${prefix}: "style.typography.color" does not exist in Gutenberg — use "style.color.text" instead` });
+  }
+
+  // 1b-7.0. Check WordPress 7.0 viewport visibility metadata shape.
+  const blockVisibility = attrs.metadata?.blockVisibility;
+  if (blockVisibility !== undefined && blockVisibility !== false && typeof blockVisibility !== 'object') {
+    errors.push({ block: block.blockName, level: 'error', msg: `${prefix}: "metadata.blockVisibility" must be false or an object with viewport rules` });
+  }
+  if (blockVisibility && typeof blockVisibility === 'object' && blockVisibility.viewport !== undefined) {
+    if (!blockVisibility.viewport || typeof blockVisibility.viewport !== 'object' || Array.isArray(blockVisibility.viewport)) {
+      errors.push({ block: block.blockName, level: 'error', msg: `${prefix}: "metadata.blockVisibility.viewport" must be an object` });
+    } else {
+      const allowedViewportKeys = new Set(['mobile', 'tablet', 'desktop']);
+      for (const [viewport, value] of Object.entries(blockVisibility.viewport)) {
+        if (!allowedViewportKeys.has(viewport)) {
+          errors.push({ block: block.blockName, level: 'warn', msg: `${prefix}: Unknown block visibility viewport "${viewport}" — WordPress 7.0 supports mobile, tablet, desktop` });
+        }
+        if (typeof value !== 'boolean') {
+          errors.push({ block: block.blockName, level: 'error', msg: `${prefix}: block visibility viewport "${viewport}" must be boolean` });
+        }
+      }
+    }
   }
 
   // 1c. Check for top-level "align":"center" on paragraph/heading (should be style.typography.textAlign)
@@ -103,22 +125,34 @@ function validateParsedBlock(block, errors, blockIndex, depth = 0) {
 
   // Known blocks that MUST be self-closing (server-rendered, no save output)
   const mustBeSelfClosing = new Set([
+    'core/breadcrumbs',
+    'core/icon',
+    'core/navigation-overlay-close',
+    'core/home-link',
     'core/post-title', 'core/post-featured-image', 'core/post-excerpt',
     'core/post-date', 'core/post-terms', 'core/post-content',
-    'core/post-author-name', 'core/post-navigation-link',
+    'core/post-author', 'core/post-author-biography', 'core/post-author-name',
+    'core/post-comment', 'core/post-comments-count', 'core/post-comments-link',
+    'core/post-navigation-link', 'core/post-time-to-read',
     'core/post-comments-form', 'core/query-title',
+    'core/query-total',
     'core/query-pagination-previous', 'core/query-pagination-numbers',
     'core/query-pagination-next', 'core/comments-title', 'core/avatar',
+    'core/comment-author-avatar',
     'core/comment-author-name', 'core/comment-date', 'core/comment-content',
     'core/comment-reply-link', 'core/comment-edit-link',
     'core/site-title', 'core/site-tagline', 'core/site-logo',
     'core/search', 'core/loginout', 'core/page-list',
+    'core/page-list-item',
     'core/latest-posts', 'core/latest-comments', 'core/categories',
     'core/archives', 'core/tag-cloud', 'core/rss', 'core/calendar',
     'core/navigation-link', 'core/social-link', 'core/pattern',
     'core/template-part',
     'core/comments-pagination-previous', 'core/comments-pagination-numbers',
     'core/comments-pagination-next',
+    'core/block', 'core/footnotes', 'core/math', 'core/read-more',
+    'core/table-of-contents', 'core/term-count', 'core/term-description',
+    'core/term-name',
   ]);
 
   if (mustBeSelfClosing.has(fullName) && !isSelfClosing) {
@@ -139,6 +173,10 @@ function validateParsedBlock(block, errors, blockIndex, depth = 0) {
       'list', 'quote', 'pullquote', 'separator', 'media-text', 'table',
       'code', 'preformatted', 'embed', 'gallery', 'spacer', 'details',
       'audio', 'video', 'file', 'verse', 'social-links', 'heading',
+      'accordion', 'accordion-item', 'accordion-heading', 'accordion-panel',
+      'tabs', 'tabs-menu', 'tabs-menu-item', 'tab', 'tab-panel',
+      'form', 'form-input', 'form-submit-button', 'form-submission-notification',
+      'text-columns', 'terms-query', 'navigation-overlay-close',
     ];
     // Blocks with supports.className: false — do NOT get wp-block-{name} class
     const classExcluded = ['paragraph', 'list-item', 'html', 'shortcode', 'more', 'nextpage', 'freeform', 'missing'];
@@ -205,6 +243,11 @@ function validateParsedBlock(block, errors, blockIndex, depth = 0) {
     // Separator: check has-alpha-channel-opacity
     if (slug === 'separator' && !ownHtml.includes('has-alpha-channel-opacity')) {
       errors.push({ block: block.blockName, level: 'error', msg: `${prefix}: Missing "has-alpha-channel-opacity" class` });
+    }
+
+    // WordPress 7.0 block-level custom CSS requires a marker class in saved HTML.
+    if (attrs.style?.css && !ownHtml.includes('has-custom-css')) {
+      errors.push({ block: block.blockName, level: 'error', msg: `${prefix}: Missing "has-custom-css" class — required when style.css is set` });
     }
   }
 

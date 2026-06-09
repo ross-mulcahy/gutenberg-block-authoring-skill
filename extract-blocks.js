@@ -6,9 +6,19 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execFileSync } = require('child_process');
 
-const BLOCK_LIBRARY_SRC = '/tmp/gutenberg/packages/block-library/src';
+const GUTENBERG_DIR = process.env.GUTENBERG_DIR || '/tmp/gutenberg';
+const BLOCK_LIBRARY_SRC = path.join(GUTENBERG_DIR, 'packages/block-library/src');
 const OUTPUT_PATH = path.join(__dirname, 'gutenberg-content', 'block-reference.json');
+
+function gitValue(args) {
+  try {
+    return execFileSync('git', ['-C', GUTENBERG_DIR, ...args], { encoding: 'utf8' }).trim();
+  } catch (e) {
+    return null;
+  }
+}
 
 // Category mapping — override Gutenberg's categories into our groupings
 const CATEGORY_MAP = {
@@ -179,7 +189,11 @@ for (const block of Object.values(blocks)) {
 
 const output = {
   _meta: {
-    generatedFrom: 'Gutenberg block-library/src block.json files',
+    generatedFrom: 'WordPress 7.0 Gutenberg block-library/src block.json files',
+    gutenbergDir: GUTENBERG_DIR,
+    sourceBranch: gitValue(['rev-parse', '--abbrev-ref', 'HEAD']),
+    sourceCommit: gitValue(['rev-parse', 'HEAD']),
+    wordpressVersion: '7.0',
     totalBlocks: processed,
     skipped: skipped.length,
     skippedNames: skipped,

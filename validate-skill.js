@@ -7,20 +7,24 @@ const fs = require('fs');
 const path = require('path');
 
 const SKILL_PATH = path.join(__dirname, 'gutenberg-content', 'SKILL.md');
-const BLOCK_LIB_SRC = '/tmp/gutenberg/packages/block-library/src';
+const GUTENBERG_DIR = process.env.GUTENBERG_DIR || '/tmp/gutenberg';
+const BLOCK_LIB_SRC = path.join(GUTENBERG_DIR, 'packages/block-library/src');
 
 const skill = fs.readFileSync(SKILL_PATH, 'utf8');
 const errors = [];
 const warnings = [];
+const ignoredExampleNames = new Set(['block-name', 'name', 'core/paragraph']);
 
 // 1. Extract all block comment patterns from SKILL.md
-const blockCommentPattern = /<!-- wp:([a-z-]+(?:\/[a-z-]+)?)\s*(\{[^}]*\})?\s*(\/)?-->/g;
+const blockCommentPattern = /<!-- wp:([a-z0-9-]+(?:\/[a-z0-9-]+)?)((?:\s+\{[\s\S]*?\})?)\s*(\/)?-->/g;
 let match;
 const usedBlocks = new Set();
 const jsonExamples = [];
 
 while ((match = blockCommentPattern.exec(skill)) !== null) {
-  const [full, blockName, jsonStr, selfClosing] = match;
+  const [full, blockName, jsonRaw, selfClosing] = match;
+  const jsonStr = jsonRaw ? jsonRaw.trim() : '';
+  if (ignoredExampleNames.has(blockName)) continue;
   usedBlocks.add(blockName);
 
   if (jsonStr) {
@@ -43,9 +47,9 @@ for (const { blockName, jsonStr, position } of jsonExamples) {
 }
 
 // 3. Check paired blocks have matching close tags
-const openPattern = /<!-- wp:([a-z-]+(?:\/[a-z-]+)?)\s*(?:\{[^}]*\})?\s*-->/g;
-const closePattern = /<!-- \/wp:([a-z-]+(?:\/[a-z-]+)?)\s*-->/g;
-const selfClosePattern = /<!-- wp:([a-z-]+(?:\/[a-z-]+)?)\s*(?:\{[^}]*\})?\s*\/-->/g;
+const openPattern = /<!-- wp:([a-z0-9-]+(?:\/[a-z0-9-]+)?)\s*(?:\{[\s\S]*?\})?\s*-->/g;
+const closePattern = /<!-- \/wp:([a-z0-9-]+(?:\/[a-z0-9-]+)?)\s*-->/g;
+const selfClosePattern = /<!-- wp:([a-z0-9-]+(?:\/[a-z0-9-]+)?)\s*(?:\{[\s\S]*?\})?\s*\/-->/g;
 
 // Extract code blocks from SKILL.md
 const codeBlockPattern = /```html\n([\s\S]*?)```/g;
@@ -62,10 +66,10 @@ while ((codeMatch = codeBlockPattern.exec(skill)) !== null) {
   const selfCloses = [];
 
   let m;
-  const openRe = /<!-- wp:([a-z-]+(?:\/[a-z-]+)?)\s*(?:\{[^}]*\})?\s*-->/g;
+  const openRe = /<!-- wp:([a-z0-9-]+(?:\/[a-z0-9-]+)?)\s*(?:\{[\s\S]*?\})?\s*-->/g;
   while ((m = openRe.exec(code)) !== null) opens.push(m[1]);
 
-  const closeRe = /<!-- \/wp:([a-z-]+(?:\/[a-z-]+)?)\s*-->/g;
+  const closeRe = /<!-- \/wp:([a-z0-9-]+(?:\/[a-z0-9-]+)?)\s*-->/g;
   while ((m = closeRe.exec(code)) !== null) closes.push(m[1]);
 
   // Check that each open has a matching close (in order)
@@ -126,8 +130,8 @@ for (const blockSlug of highValueBlocks) {
     try {
       const parsed = JSON.parse(jsonStr);
       for (const key of Object.keys(parsed)) {
-        // Skip layout, style, className, align — these are from supports, not attributes
-        if (['layout', 'style', 'className', 'align', 'textAlign'].includes(key)) continue;
+        // Skip support-generated attributes that are not listed as block-specific attributes.
+        if (['layout', 'style', 'className', 'align', 'textAlign', 'metadata', 'ariaLabel'].includes(key)) continue;
         if (!attrs[key] && !bj.supports?.[key]) {
           // Check if it might be a support-generated attribute
           if (!['fontSize', 'backgroundColor', 'textColor', 'gradient', 'fontFamily'].includes(key)) {

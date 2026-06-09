@@ -1,6 +1,10 @@
 {
   "_meta": {
-    "generatedFrom": "Gutenberg block-library/src block.json files",
+    "generatedFrom": "WordPress 7.0 Gutenberg block-library/src block.json files",
+    "gutenbergDir": "/tmp/gutenberg",
+    "sourceBranch": "wp/7.0",
+    "sourceCommit": "a2a354cf35e5b69c3330d6c1cfd42d8dc2efb9fd",
+    "wordpressVersion": "7.0",
     "totalBlocks": 121,
     "skipped": 0,
     "skippedNames": [],
@@ -616,6 +620,9 @@
         },
         "gradient": {
           "type": "string"
+        },
+        "width": {
+          "type": "number"
         }
       },
       "supports": {
@@ -3032,7 +3039,6 @@
       "description": "Separate your content into a multi-page experience.",
       "attributes": {},
       "supports": {
-        "anchor": true,
         "className": false,
         "html": false
       },
@@ -3713,6 +3719,9 @@
       "category": "Theme",
       "description": "Displays the next or previous post link that is adjacent to the current post.",
       "attributes": {
+        "textAlign": {
+          "type": "string"
+        },
         "type": {
           "type": "string",
           "default": "next"
@@ -3746,8 +3755,7 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true,
-          "textAlign": true
+          "lineHeight": true
         }
       },
       "isContainer": false,
@@ -3874,6 +3882,9 @@
       "category": "Theme",
       "description": "Displays the title of a post, page, or any other content-type.",
       "attributes": {
+        "textAlign": {
+          "type": "string"
+        },
         "level": {
           "type": "number",
           "default": 2
@@ -3896,9 +3907,6 @@
           "type": "string",
           "default": "_self",
           "role": "content"
-        },
-        "placeholder": {
-          "type": "string"
         }
       },
       "supports": {
@@ -3918,8 +3926,7 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true,
-          "textAlign": true
+          "lineHeight": true
         }
       },
       "isContainer": false,
@@ -4161,6 +4168,9 @@
         "type": {
           "type": "string"
         },
+        "textAlign": {
+          "type": "string"
+        },
         "level": {
           "type": "number",
           "default": 1
@@ -4193,8 +4203,7 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true,
-          "textAlign": true
+          "lineHeight": true
         }
       },
       "isContainer": false,
@@ -4656,6 +4665,9 @@
       "category": "Theme",
       "description": "Describe in a few words what this site is about. This is important for search results, sharing on social media, and gives overall clarity to visitors.",
       "attributes": {
+        "textAlign": {
+          "type": "string"
+        },
         "level": {
           "type": "number",
           "default": 0
@@ -4689,8 +4701,7 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true,
-          "textAlign": true
+          "lineHeight": true
         }
       },
       "isContainer": false,
@@ -4717,6 +4728,9 @@
             5,
             6
           ]
+        },
+        "textAlign": {
+          "type": "string"
         },
         "isLink": {
           "type": "boolean",
@@ -4746,8 +4760,7 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true,
-          "textAlign": true
+          "lineHeight": true
         }
       },
       "isContainer": false,
@@ -5100,7 +5113,32 @@
       "title": "Tab Menu Item",
       "category": "Design",
       "description": "A single tab button in the tabs menu. Used as a template for styling all tab buttons.",
-      "attributes": {},
+      "attributes": {
+        "activeBackgroundColor": {
+          "type": "string"
+        },
+        "customActiveBackgroundColor": {
+          "type": "string"
+        },
+        "activeTextColor": {
+          "type": "string"
+        },
+        "customActiveTextColor": {
+          "type": "string"
+        },
+        "hoverBackgroundColor": {
+          "type": "string"
+        },
+        "customHoverBackgroundColor": {
+          "type": "string"
+        },
+        "hoverTextColor": {
+          "type": "string"
+        },
+        "customHoverTextColor": {
+          "type": "string"
+        }
+      },
       "supports": {
         "html": false,
         "layout": {

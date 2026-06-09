@@ -1,16 +1,21 @@
 #!/bin/bash
 # Tests the gutenberg-block-authoring skill against Gutenberg source.
-# Requires: git clone --depth 1 https://github.com/WordPress/gutenberg.git /tmp/gutenberg
+# Requires: git clone --depth 1 --branch wp/7.0 https://github.com/WordPress/gutenberg.git /tmp/gutenberg
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-GUTENBERG_DIR="/tmp/gutenberg"
+GUTENBERG_DIR="${GUTENBERG_DIR:-/tmp/gutenberg}"
+export GUTENBERG_DIR
 
 if [ ! -d "$GUTENBERG_DIR/packages/block-library/src" ]; then
   echo "Gutenberg source not found at $GUTENBERG_DIR"
-  echo "Run: git clone --depth 1 https://github.com/WordPress/gutenberg.git $GUTENBERG_DIR"
+  echo "Run: git clone --depth 1 --branch wp/7.0 https://github.com/WordPress/gutenberg.git $GUTENBERG_DIR"
   exit 1
+fi
+
+if [ -d "$GUTENBERG_DIR/.git" ]; then
+  echo "Using Gutenberg source: $(git -C "$GUTENBERG_DIR" rev-parse --abbrev-ref HEAD) @ $(git -C "$GUTENBERG_DIR" rev-parse --short HEAD)"
 fi
 
 echo "=== 1. Extracting block schemas ==="
