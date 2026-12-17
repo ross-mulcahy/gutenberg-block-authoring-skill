@@ -150,7 +150,7 @@ function validateParsedBlock(block, errors, blockIndex, depth = 0) {
     'core/template-part',
     'core/comments-pagination-previous', 'core/comments-pagination-numbers',
     'core/comments-pagination-next',
-    'core/block', 'core/footnotes', 'core/math', 'core/read-more',
+    'core/block', 'core/footnotes', 'core/read-more',
     'core/table-of-contents', 'core/term-count', 'core/term-description',
     'core/term-name',
   ]);

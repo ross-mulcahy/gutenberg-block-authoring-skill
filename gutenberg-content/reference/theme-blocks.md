@@ -41,6 +41,42 @@ Server-rendered blocks used in templates, template parts and query loops: query,
   - wp:loginout
   - wp:page-list
   - wp:icon
+- 5b. Additional Theme, Widget and Utility Blocks
+  - wp:read-more
+  - wp:post-author-biography
+  - wp:post-author
+  - wp:post-comments-count
+  - wp:post-comments-link
+  - wp:post-time-to-read
+  - wp:query-total
+  - wp:comment-author-avatar
+  - wp:post-comment
+  - wp:terms-query
+  - wp:term-template
+  - wp:term-name
+  - wp:term-count
+  - wp:term-description
+  - wp:home-link
+  - wp:page-list-item
+  - wp:table-of-contents
+  - wp:footnotes
+  - wp:calendar
+  - wp:latest-comments
+  - wp:block
+- 5c. Sub-block Reference (comments, pagination, submenu)
+  - wp:comment-template
+  - wp:comment-content
+  - wp:comment-date
+  - wp:comment-edit-link
+  - wp:comment-reply-link
+  - wp:comments-pagination
+  - wp:comments-pagination-previous
+  - wp:comments-pagination-numbers
+  - wp:comments-pagination-next
+  - wp:query-pagination-previous
+  - wp:query-pagination-numbers
+  - wp:query-pagination-next
+  - wp:navigation-submenu
 
 ## 5. Theme & Template Blocks (Server-Rendered)
 
@@ -1004,3 +1040,450 @@ With an accessible label and custom size/color:
 - The icon must exist in the WordPress icon registry or render output is empty.
 - The saved block is self-closing; PHP injects the `<svg>` and wrapper `<div>`.
 - For decorative icons, omit `ariaLabel`; WordPress renders the SVG with `aria-hidden="true"`.
+
+
+---
+
+## 5b. Additional Theme, Widget and Utility Blocks
+
+### wp:read-more
+
+"Read more" link to the current post. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| content | string | — | Link text; omit for the default "Read more" |
+| linkTarget | string | "_self" | `"_blank"` for a new tab |
+
+```html
+<!-- wp:read-more {"content":"Continue reading"} /-->
+```
+
+---
+
+### wp:post-author-biography
+
+Author bio for the current post. Server-rendered — self-closing, no attributes.
+
+```html
+<!-- wp:post-author-biography /-->
+```
+
+---
+
+### wp:post-author
+
+**Deprecated** — hidden from the inserter. Build author bylines from `wp:avatar`, `wp:post-author-name` and `wp:post-author-biography` inside a `wp:group` instead. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| avatarSize | number | 48 | |
+| showAvatar | boolean | true | |
+| showBio | boolean | — | |
+| byline | string | — | Text shown above the name |
+| isLink | boolean | false | |
+| linkTarget | string | "_self" | |
+
+Alignment is `style.typography.textAlign` in 7.2 (the `textAlign` attribute is still declared for legacy content).
+
+---
+
+### wp:post-comments-count
+
+Number of comments on the current post. Server-rendered — self-closing, no attributes.
+
+```html
+<!-- wp:post-comments-count /-->
+```
+
+---
+
+### wp:post-comments-link
+
+Link to the current post's comments. Server-rendered — self-closing, no attributes.
+
+```html
+<!-- wp:post-comments-link /-->
+```
+
+---
+
+### wp:post-time-to-read
+
+Estimated reading time. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| displayMode | string | "time" | `"time"` or `"words"` |
+| displayAsRange | boolean | true | Show a range such as "3–4 minutes" |
+| averageReadingSpeed | number | 189 | Words per minute |
+
+```html
+<!-- wp:post-time-to-read {"displayAsRange":false} /-->
+```
+
+---
+
+### wp:query-total
+
+Result count or range inside a query loop. Server-rendered — self-closing. Must be a descendant of `wp:query`.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| displayType | string | "total-results" | `"total-results"` or `"range-display"` |
+
+```html
+<!-- wp:query-total {"displayType":"range-display"} /-->
+```
+
+---
+
+### wp:comment-author-avatar
+
+**Deprecated** — use `wp:avatar` inside `wp:comment-template`. Server-rendered — self-closing, descendant of `wp:comment-template`.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| width | number | 96 | |
+| height | number | 96 | |
+
+---
+
+### wp:post-comment
+
+**Deprecated** legacy comment container, not in the inserter. Use `wp:comments` → `wp:comment-template` with the `wp:comment-*` blocks instead. Do not generate it.
+
+---
+
+### wp:terms-query
+
+Taxonomy term list. Paired block that provides the term query to a `wp:term-template` child. Saves a wrapper element (`div` by default).
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| termQuery | object | see below | Replaces the whole default object when set, so send every key |
+| tagName | string | "div" | Wrapper element |
+
+Default `termQuery`: `{"perPage":10,"taxonomy":"category","order":"asc","orderBy":"name","include":[],"hideEmpty":true,"showNested":false,"inherit":false}`
+
+```html
+<!-- wp:terms-query {"termQuery":{"perPage":10,"taxonomy":"post_tag","order":"desc","orderBy":"count","include":[],"hideEmpty":true,"showNested":false,"inherit":false}} -->
+<div class="wp-block-terms-query"><!-- wp:term-template -->
+<!-- wp:term-name {"isLink":true} /-->
+<!-- wp:term-count /-->
+<!-- /wp:term-template --></div>
+<!-- /wp:terms-query -->
+```
+
+---
+
+### wp:term-template
+
+Repeats its inner blocks for each term. Saves no wrapper; only valid inside `wp:terms-query`. Supports `layout` (list, grid).
+
+---
+
+### wp:term-name
+
+Term name inside `wp:term-template`. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| isLink | boolean | false | Link to the term archive |
+| level | number | 0 | `0` renders a paragraph; `1`–`6` renders a heading |
+
+Alignment is `style.typography.textAlign` in 7.2.
+
+```html
+<!-- wp:term-name {"level":3,"isLink":true} /-->
+```
+
+---
+
+### wp:term-count
+
+Post count for the term, inside `wp:term-template`. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| bracketType | string | "round" | `"none"`, `"round"`, `"square"`, `"curly"`, `"angle"` |
+
+```html
+<!-- wp:term-count {"bracketType":"square"} /-->
+```
+
+---
+
+### wp:term-description
+
+Term description, inside `wp:term-template` (or a taxonomy archive template). Server-rendered — self-closing, no attributes.
+
+```html
+<!-- wp:term-description /-->
+```
+
+---
+
+### wp:home-link
+
+"Home" entry inside `wp:navigation`. Self-closing when it has no inner blocks; parent must be `wp:navigation`.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| label | string | — | Link text |
+| opensInNewTab | boolean | false | |
+| description | string | — | |
+
+```html
+<!-- wp:home-link {"label":"Home"} /-->
+```
+
+---
+
+### wp:page-list-item
+
+Child item generated by `wp:page-list`; parent must be `wp:page-list`. **Do not author by hand** — use `wp:page-list` (or `wp:navigation-link`).
+
+---
+
+### wp:table-of-contents
+
+Table of contents built from the post's headings (headings need anchors). Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| ordered | boolean | true | Numbered list |
+| onlyIncludeCurrentPage | boolean | false | Ignore headings from other pages of a paginated post |
+| maxLevel | number | — | Deepest heading level to include |
+
+The `headings` attribute from earlier versions no longer exists.
+
+```html
+<!-- wp:table-of-contents {"ordered":false,"maxLevel":3} /-->
+```
+
+---
+
+### wp:footnotes
+
+Footnote list at the end of a post. Server-rendered — self-closing, no attributes. The notes themselves are created in the editor: each is an inline `<sup data-fn="…" class="fn">` reference in rich text plus an entry in the post's `footnotes` meta, so do not hand-write footnote references.
+
+```html
+<!-- wp:footnotes /-->
+```
+
+---
+
+### wp:calendar
+
+Post calendar widget. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| month | integer | current | |
+| year | integer | current | |
+
+```html
+<!-- wp:calendar /-->
+```
+
+---
+
+### wp:latest-comments
+
+Recent comments widget. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| commentsToShow | number | 5 | |
+| displayAvatar | boolean | true | |
+| displayDate | boolean | true | |
+| displayContent | string | "excerpt" | `"none"`, `"excerpt"`, `"full"` |
+
+```html
+<!-- wp:latest-comments {"commentsToShow":3,"displayAvatar":false} /-->
+```
+
+---
+
+### wp:block
+
+Reusable pattern (synced pattern) reference. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| ref | number | — | ID of the `wp_block` post |
+
+```html
+<!-- wp:block {"ref":123} /-->
+```
+
+Use `wp:pattern {"slug":"theme/pattern-name"}` for registered (unsynced) patterns.
+
+
+---
+
+## 5c. Sub-block Reference (comments, pagination, submenu)
+
+Short entries for child blocks whose full markup appears in their parent's section above.
+
+### wp:comment-template
+
+Repeats its inner blocks for each comment. Parent must be `wp:comments`. Paired block (see the `wp:comments` example for the full markup); typical children are `wp:avatar`, `wp:comment-author-name`, `wp:comment-date`, `wp:comment-content`, `wp:comment-reply-link`, `wp:comment-edit-link`. No attributes.
+
+---
+
+### wp:comment-content
+
+Comment body. Server-rendered — self-closing, no attributes.
+
+```html
+<!-- wp:comment-content /-->
+```
+
+---
+
+### wp:comment-date
+
+Comment date. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| format | string | — | PHP date format; site default when omitted |
+| isLink | boolean | true | Link to the comment |
+
+```html
+<!-- wp:comment-date {"format":"F j, Y","isLink":false} /-->
+```
+
+---
+
+### wp:comment-edit-link
+
+Edit link, shown to users who can edit the comment. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| linkTarget | string | "_self" | |
+
+```html
+<!-- wp:comment-edit-link /-->
+```
+
+---
+
+### wp:comment-reply-link
+
+Reply link. Server-rendered — self-closing, no attributes.
+
+```html
+<!-- wp:comment-reply-link /-->
+```
+
+---
+
+### wp:comments-pagination
+
+Pagination wrapper for comments. Parent must be `wp:comments`. Paired block containing `wp:comments-pagination-previous`, `-numbers` and `-next`.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| paginationArrow | string | "none" | `"none"`, `"arrow"`, `"chevron"` |
+
+---
+
+### wp:comments-pagination-previous
+
+Previous-page link. Parent must be `wp:comments-pagination`. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| label | string | — | Link text |
+
+```html
+<!-- wp:comments-pagination-previous {"label":"Older comments"} /-->
+```
+
+---
+
+### wp:comments-pagination-numbers
+
+Page numbers. Parent must be `wp:comments-pagination`. Server-rendered — self-closing, no attributes.
+
+```html
+<!-- wp:comments-pagination-numbers /-->
+```
+
+---
+
+### wp:comments-pagination-next
+
+Next-page link. Parent must be `wp:comments-pagination`. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| label | string | — | Link text |
+
+```html
+<!-- wp:comments-pagination-next {"label":"Newer comments"} /-->
+```
+
+---
+
+### wp:query-pagination-previous
+
+Previous-page link. Parent must be `wp:query-pagination`. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| label | string | — | Link text |
+
+```html
+<!-- wp:query-pagination-previous {"label":"Previous"} /-->
+```
+
+---
+
+### wp:query-pagination-numbers
+
+Page numbers. Parent must be `wp:query-pagination`. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| midSize | number | 2 | Page links shown either side of the current page |
+
+```html
+<!-- wp:query-pagination-numbers {"midSize":1} /-->
+```
+
+---
+
+### wp:query-pagination-next
+
+Next-page link. Parent must be `wp:query-pagination`. Server-rendered — self-closing.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| label | string | — | Link text |
+
+```html
+<!-- wp:query-pagination-next {"label":"Next"} /-->
+```
+
+---
+
+### wp:navigation-submenu
+
+Dropdown parent inside `wp:navigation`. Paired block whose inner blocks are `wp:navigation-link` / nested submenus (full example in the `wp:navigation` section).
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| label | string | — | Visible text |
+| url | string | — | Link URL |
+| kind | string | — | `"custom"`, `"post-type"`, `"taxonomy"` |
+| type | string | — | Post type or taxonomy slug for non-custom kinds |
+| id | number | — | Linked entity ID for non-custom kinds |
+| opensInNewTab | boolean | false | |
+| rel / title / description | string | — | |
+| isTopLevelItem | boolean | — | Set by the editor |
+| isParentSubmenu | boolean | true | Set by the editor |

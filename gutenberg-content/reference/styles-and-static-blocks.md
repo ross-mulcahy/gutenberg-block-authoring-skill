@@ -24,6 +24,19 @@ Color, typography, spacing, visibility and custom-CSS attribute patterns, follow
   - wp:more
   - wp:nextpage
   - wp:playlist and wp:playlist-track
+- 6b. Math, Legacy and Internal Blocks
+  - wp:math
+  - wp:text-columns
+  - wp:freeform
+  - wp:missing
+- 6c. Sub-block Reference (accordion, tabs, playlist)
+  - wp:accordion-item
+  - wp:accordion-heading
+  - wp:accordion-panel
+  - wp:tab-list
+  - wp:tab-panels
+  - wp:tab-panel
+  - wp:playlist-track
 
 ## 3. Color and Style Attribute Patterns
 
@@ -439,3 +452,124 @@ Playlist attributes: `type` ("audio"), `order` ("asc"), `showTracklist`, `showIm
 
 - Default `showNumbers` is true and adds `wp-block-playlist__tracklist-show-numbers` to the `<ol>`; with `"showNumbers":false` the class is omitted.
 - `showTracklist:false`, `showArtists:false`, `showTrackLength:false` add `...-is-hidden`, `...-artist-is-hidden`, `...-length-is-hidden` classes.
+
+
+---
+
+## 6b. Math, Legacy and Internal Blocks
+
+### wp:math
+
+LaTeX equation. Paired block with a MathML `<math>` element.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| latex | string | — | LaTeX source (sourced from the `<annotation>`) |
+| mathML | string | — | Rendered MathML; the editor fills this in |
+
+```html
+<!-- wp:math -->
+<div class="wp-block-math"><math display="block"><semantics><annotation encoding="application/x-tex">E = mc^2</annotation></semantics></math></div>
+<!-- /wp:math -->
+```
+
+- Without `mathML` only the LaTeX annotation is saved (as above); the editor adds the rendered MathML when the block is edited.
+- `<` and `&` in the LaTeX must be HTML-escaped in the annotation.
+
+---
+
+### wp:text-columns
+
+**Deprecated** (not in the inserter). Use `wp:columns` with `wp:column` children. Legacy attributes: `columns` (default 2), `width`, `content`. Do not generate it.
+
+---
+
+### wp:freeform
+
+Classic editor block. It saves its raw HTML **without block delimiters**, so there is no `<!-- wp:freeform -->` form to write. For hand-written HTML use `wp:html`; for text use paragraph, heading and list blocks.
+
+---
+
+### wp:missing
+
+Placeholder the editor creates for a block type that is not registered; it preserves the original markup. Never generate it.
+
+
+---
+
+## 6c. Sub-block Reference (accordion, tabs, playlist)
+
+Short entries for child blocks whose full markup is in the parent section above. Prefer editor-generated markup for these.
+
+### wp:accordion-item
+
+One accordion entry. Parent must be `wp:accordion`; contains exactly `wp:accordion-heading` then `wp:accordion-panel`.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| openByDefault | boolean | false | Also adds `is-open` to the wrapper |
+
+---
+
+### wp:accordion-heading
+
+Clickable heading saved as a heading tag containing a `<button>`. Parent must be `wp:accordion-item`.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| title | rich-text | — | Heading text |
+| level | number | — | Heading level; tag must match |
+| showIcon | boolean | true | |
+| iconPosition | string | "right" | `"left"` or `"right"` |
+| openByDefault | boolean | false | Keep in sync with the item |
+
+---
+
+### wp:accordion-panel
+
+Collapsible content region (`role="region"`). Parent must be `wp:accordion-item`; accepts any inner blocks.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| templateLock | string \| boolean | false | |
+
+---
+
+### wp:tab-list
+
+The row of tab buttons. Parent must be `wp:tabs`. Saves one `<button type="button" role="tab">` per tab; labels live in the HTML and must match each `wp:tab-panel` `label`.
+
+---
+
+### wp:tab-panels
+
+Container for the panels. Parent must be `wp:tabs`; accepts only `wp:tab-panel`. No attributes.
+
+---
+
+### wp:tab-panel
+
+One tab's content (`<section role="tabpanel" tabindex="0">`). Parent must be `wp:tab-panels`; accepts any blocks.
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| label | string | "" | Tab name; must match the button in `wp:tab-list` |
+
+---
+
+### wp:playlist-track
+
+One track. Parent must be `wp:playlist`. Self-closing (no saved HTML).
+
+| Attribute | Type | Default | Notes |
+|-----------|------|---------|-------|
+| src | string | — | Media URL |
+| id | number | — | Attachment ID |
+| title / artist / album | string | — | |
+| image / imageAlt | string | — | Artwork URL and alt text |
+| length | string | — | e.g. `"3:21"` |
+| type | string | "audio" | |
+
+```html
+<!-- wp:playlist-track {"src":"https://example.com/track.mp3","title":"Track One","artist":"Artist","length":"3:21"} /-->
+```
