@@ -189,11 +189,11 @@ for (const block of Object.values(blocks)) {
 
 const output = {
   _meta: {
-    generatedFrom: 'WordPress 7.0 Gutenberg block-library/src block.json files',
+    generatedFrom: 'WordPress 7.2 Gutenberg block-library/src block.json files',
     gutenbergDir: GUTENBERG_DIR,
     sourceBranch: gitValue(['rev-parse', '--abbrev-ref', 'HEAD']),
     sourceCommit: gitValue(['rev-parse', 'HEAD']),
-    wordpressVersion: '7.0',
+    wordpressVersion: '7.2',
     totalBlocks: processed,
     skipped: skipped.length,
     skippedNames: skipped,

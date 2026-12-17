@@ -2,7 +2,7 @@
 name: gutenberg-block-authoring
 description: >
   Use when generating WordPress Gutenberg block markup for posts, pages, templates,
-  or patterns for WordPress 7.0 and compatible Gutenberg releases. Produces valid
+  or patterns for WordPress 7.2 and compatible Gutenberg releases. Produces valid
   serialized block content that never triggers block recovery or validation errors.
   Covers all core blocks, attributes, nesting rules,
   color/style patterns, content patterns (hero, CTA, FAQ), query loops, template
@@ -14,7 +14,7 @@ allowed-tools: Read, Grep, Glob, Bash
 
 Generate valid WordPress Gutenberg block markup that never triggers block recovery or validation errors.
 
-**Compatibility baseline:** WordPress 7.0 "Armstrong". The bundled `block-reference.json` is generated from the Gutenberg `wp/7.0` branch at commit `a2a354cf35e5b69c3330d6c1cfd42d8dc2efb9fd`, which WordPress.org identifies as the block editor source for WordPress 7.0.
+**Compatibility baseline:** WordPress 7.2. The bundled `block-reference.json` is generated from the Gutenberg `wp/7.2` branch at commit `9398b25cb607f9c089d09612bd87bd594d3f0398`. Content written for 7.0/7.1 that uses `wp:tabs`, `wp:form*`, or the attributes listed under "WordPress 7.2 Changes" below must be migrated.
 
 ---
 
@@ -1422,6 +1422,39 @@ Spacing presets: `"var:preset|spacing|50"` -> `var(--wp--preset--spacing--50)`.
 
 ---
 
+### WordPress 7.2 Changes (migrating from 7.0/7.1)
+
+| Area | Change | Do this |
+|------|--------|---------|
+| Tabs | `tabs-menu`, `tabs-menu-item`, `tab` removed; `tab-list` and `tab-panels` added | See `wp:tabs` below |
+| Forms | `core/form`, `form-input`, `form-submit-button`, `form-submission-notification` are no longer in the block library source | Do not generate `wp:form*`; use a forms plugin block or shortcode |
+| Text alignment | `textAlign` is no longer a block attribute on `post-title`, `post-date`, `post-excerpt`, `site-title`, `site-tagline`, `query-title`, `pullquote`, `post-navigation-link`, `term-name` | Use `style.typography.textAlign` |
+| Button width | `width` attribute removed | Use `style.dimensions.width` |
+| Latest posts | `columns` and `postLayout` removed | Use block `layout`, e.g. `{"type":"grid","columnCount":3}` |
+| Search | `isSearchFieldHidden` removed; `tagName` added | Drop `isSearchFieldHidden` |
+| Page list | `isNested` removed | Drop it |
+| Table of contents | `headings` attribute removed | Server-rendered; omit it |
+| Image | `isDecorative` added | Use for purely decorative images (empty alt) |
+| Cover / Gallery / Video | `allowedVideoProviders` (cover), `dynamicContent` (gallery), `width`/`height` (video) added | Only set when needed |
+| Icon | `rotation`, `flipHorizontal`, `flipVertical` added | Optional |
+
+#### wp:playlist and wp:playlist-track
+
+Audio/video playlist. `wp:playlist` is paired and accepts only `wp:playlist-track`; `wp:playlist-track` is a self-closing block that must sit inside a playlist. Prefer editor-generated markup (tracks come from the media library).
+
+Playlist attributes: `type` ("audio"), `order` ("asc"), `showTracklist`, `showImages`, `showArtists`, `showNumbers`, `showTrackLength` (all true by default), `showPlayButtonArtwork` (false), `waveformStyle` ("bars"), `caption`. Track attributes: `id`, `src`, `title`, `artist`, `album`, `image`, `imageAlt`, `length`.
+
+```html
+<!-- wp:playlist {"showNumbers":false} -->
+<figure class="wp-block-playlist"><ol class="wp-block-playlist__tracklist"><!-- wp:playlist-track {"id":12,"src":"https://example.com/track.mp3","title":"Track One","artist":"Artist","length":"3:21"} /--></ol></figure>
+<!-- /wp:playlist -->
+```
+
+- Default `showNumbers` is true and adds `wp-block-playlist__tracklist-show-numbers` to the `<ol>`; with `"showNumbers":false` the class is omitted.
+- `showTracklist:false`, `showArtists:false`, `showTrackLength:false` add `...-is-hidden`, `...-artist-is-hidden`, `...-length-is-hidden` classes.
+
+---
+
 ## 4. Content Patterns
 
 ### Hero Section
@@ -1959,7 +1992,7 @@ Displays the post excerpt. Server-rendered — self-closing.
 
 | Attribute | Type | Default | Notes |
 |-----------|------|---------|-------|
-| textAlign | string | — | |
+| textAlign | — | — | Not an attribute in 7.2; it is a typography support. Use `style.typography.textAlign` |
 | moreText | string | — | "Read more" link text |
 | showMoreOnNewLine | boolean | true | |
 | excerptLength | number | 55 | Word count |
@@ -1988,7 +2021,7 @@ Displays the post date. Server-rendered — self-closing.
 |-----------|------|---------|-------|
 | format | string | — | PHP date format string |
 | isLink | boolean | false | Link date to post |
-| textAlign | string | — | |
+| textAlign | — | — | Not an attribute in 7.2; it is a typography support. Use `style.typography.textAlign` |
 
 **Serialized markup:**
 
@@ -2588,8 +2621,7 @@ Displays recent posts. Server-rendered — self-closing.
 | displayFeaturedImage | boolean | false | |
 | featuredImageAlign | string | — | `"left"`, `"center"`, `"right"` |
 | featuredImageSizeSlug | string | "thumbnail" | |
-| columns | number | 3 | For grid layout |
-| postLayout | string | "list" | `"list"` or `"grid"` |
+| layout | object | — | Block `layout` support (7.2). Grid: `{"type":"grid","columnCount":3}`. `columns`/`postLayout` were removed |
 | order | string | "desc" | |
 | orderBy | string | "date" | |
 | categories | array | — | Category filter |
@@ -2597,7 +2629,7 @@ Displays recent posts. Server-rendered — self-closing.
 **Serialized markup:**
 
 ```html
-<!-- wp:latest-posts {"postsToShow":3,"displayPostDate":true,"displayFeaturedImage":true,"featuredImageSizeSlug":"medium","postLayout":"grid","columns":3} /-->
+<!-- wp:latest-posts {"postsToShow":3,"displayPostDate":true,"displayFeaturedImage":true,"featuredImageSizeSlug":"medium","layout":{"type":"grid","columnCount":3}} /-->
 ```
 
 ---
@@ -2778,41 +2810,45 @@ Accordion container introduced in WordPress 7.0. Paired block with `wp:accordion
 
 ### wp:tabs
 
-Experimental tabbed interface in WordPress 7.0. Prefer editor-generated markup when possible.
+Tabbed interface. **Restructured in WordPress 7.2** — the 7.0 `tabs-menu`, `tabs-menu-item` and `tab` blocks no longer exist. Prefer editor-generated markup when possible.
 
 **Serialized markup:**
 
 ```html
-<!-- wp:tabs {"activeTabIndex":0} -->
+<!-- wp:tabs -->
 <div class="wp-block-tabs">
-<!-- wp:tabs-menu -->
-<div class="wp-block-tabs-menu" role="tablist">
-<!-- wp:tabs-menu-item -->
-<button class="wp-block-tabs-menu-item wp-block-tabs-menu-item__template" type="button" role="tab"></button>
-<!-- /wp:tabs-menu-item -->
-</div>
-<!-- /wp:tabs-menu -->
-<!-- wp:tab-panel -->
-<div class="wp-block-tab-panel">
-<!-- wp:tab {"label":"Overview"} -->
-<section class="wp-block-tab" role="tabpanel">
+<!-- wp:tab-list -->
+<div class="wp-block-tab-list" role="tablist"><button type="button" role="tab">Overview</button><button type="button" role="tab">Details</button></div>
+<!-- /wp:tab-list -->
+<!-- wp:tab-panels -->
+<div class="wp-block-tab-panels">
+<!-- wp:tab-panel {"label":"Overview"} -->
+<section class="wp-block-tab-panel" role="tabpanel" tabindex="0">
 <!-- wp:paragraph -->
 <p>Overview tab content.</p>
 <!-- /wp:paragraph -->
 </section>
-<!-- /wp:tab -->
-</div>
 <!-- /wp:tab-panel -->
+<!-- wp:tab-panel {"label":"Details"} -->
+<section class="wp-block-tab-panel" role="tabpanel" tabindex="0">
+<!-- wp:paragraph -->
+<p>Details tab content.</p>
+<!-- /wp:paragraph -->
+</section>
+<!-- /wp:tab-panel -->
+</div>
+<!-- /wp:tab-panels -->
 </div>
 <!-- /wp:tabs -->
 ```
 
 **Gotchas:**
-- `wp:tabs` accepts `wp:tabs-menu` and `wp:tab-panel`.
-- `wp:tabs-menu` accepts only `wp:tabs-menu-item`.
-- `wp:tab-panel` accepts only `wp:tab`.
-- `wp:tabs-menu-item` saves an empty template button; PHP/interactivity fills labels and state at render time.
-- This block family is marked experimental in WordPress 7.0; avoid for long-lived hand-authored content unless the project has accepted that risk.
+- `wp:tabs` accepts only `wp:tab-list` and `wp:tab-panels`.
+- `wp:tab-list` saves one `<button type="button" role="tab">` per tab; the labels live in the HTML (`tabs` attribute, sourced from the buttons), so keep them in sync with each `wp:tab-panel` `label`.
+- `wp:tab-panels` accepts only `wp:tab-panel`; each panel takes any inner blocks.
+- `wp:tab-panel` stores its tab name in the `label` JSON attribute.
+- Migration from 7.0/7.1: `tabs-menu` + `tabs-menu-item` → `tab-list`; `tab-panel` wrapper → `tab-panels`; `tab` → `tab-panel`.
+- Still treated as an evolving block family; avoid for long-lived hand-authored content unless the project accepts that risk.
 
 ---
 
@@ -3331,13 +3367,9 @@ When generating content for WordPress VIP environments:
 | `wp:accordion-item` | `wp:accordion` |
 | `wp:accordion-heading` | `wp:accordion-item` |
 | `wp:accordion-panel` | `wp:accordion-item` |
-| `wp:tabs-menu` | `wp:tabs` |
-| `wp:tabs-menu-item` | `wp:tabs-menu` |
-| `wp:tab-panel` | `wp:tabs` |
-| `wp:tab` | `wp:tab-panel` |
-| `wp:form-input` | `wp:form` |
-| `wp:form-submit-button` | `wp:form` |
-| `wp:form-submission-notification` | `wp:form` |
+| `wp:tab-list` | `wp:tabs` |
+| `wp:tab-panels` | `wp:tabs` |
+| `wp:tab-panel` | `wp:tab-panels` |
 | `wp:term-template` | `wp:terms-query` |
 | `wp:term-name` | `wp:term-template` |
 | `wp:term-count` | `wp:term-template` |
@@ -3371,12 +3403,9 @@ When generating content for WordPress VIP environments:
 | `wp:accordion` | `wp:accordion-item` |
 | `wp:accordion-item` | `wp:accordion-heading`, `wp:accordion-panel` |
 | `wp:accordion-panel` | Any block |
-| `wp:tabs` | `wp:tabs-menu`, `wp:tab-panel` |
-| `wp:tabs-menu` | `wp:tabs-menu-item` |
-| `wp:tab-panel` | `wp:tab` |
-| `wp:tab` | Any block |
-| `wp:form` | `wp:paragraph`, `wp:heading`, `wp:form-input`, `wp:form-submit-button`, `wp:form-submission-notification`, `wp:group`, `wp:columns` |
-| `wp:form-submit-button` | `wp:buttons`, `wp:button` |
+| `wp:tabs` | `wp:tab-list`, `wp:tab-panels` |
+| `wp:tab-panels` | `wp:tab-panel` |
+| `wp:tab-panel` | Any block |
 | `wp:terms-query` | `wp:term-template` and surrounding blocks |
 | `wp:term-template` | Any block, typically `wp:term-name`, `wp:term-count`, `wp:term-description` |
 
@@ -3400,7 +3429,7 @@ When generating content for WordPress VIP environments:
 - `wp:social-links`
 
 **Paired with HTML content** (static blocks with save.js):
-- All blocks that save HTML content: paragraph, heading, image, group, columns, column, cover, button, buttons, list, list-item, quote, pullquote, separator, media-text, table, html, shortcode, code, preformatted, verse, embed, gallery, spacer, details, file, audio, video, more, nextpage, accordion, accordion-item, accordion-heading, accordion-panel, tabs, tabs-menu, tabs-menu-item, tab-panel, tab, form, form-input, form-submit-button, form-submission-notification, text-columns
+- All blocks that save HTML content: paragraph, heading, image, group, columns, column, cover, button, buttons, list, list-item, quote, pullquote, separator, media-text, table, html, shortcode, code, preformatted, verse, embed, gallery, spacer, details, file, audio, video, more, nextpage, accordion, accordion-item, accordion-heading, accordion-panel, tabs, tab-list, tab-panels, tab-panel, text-columns
 
 ## 12. Common Default Color Slugs
 

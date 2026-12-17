@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tests the gutenberg-block-authoring skill against Gutenberg source.
-# Requires: git clone --depth 1 --branch wp/7.0 https://github.com/WordPress/gutenberg.git /tmp/gutenberg
+# Requires: git clone --depth 1 --branch wp/7.2 https://github.com/WordPress/gutenberg.git /tmp/gutenberg
 
 set -e
 
@@ -10,7 +10,7 @@ export GUTENBERG_DIR
 
 if [ ! -d "$GUTENBERG_DIR/packages/block-library/src" ]; then
   echo "Gutenberg source not found at $GUTENBERG_DIR"
-  echo "Run: git clone --depth 1 --branch wp/7.0 https://github.com/WordPress/gutenberg.git $GUTENBERG_DIR"
+  echo "Run: git clone --depth 1 --branch wp/7.2 https://github.com/WordPress/gutenberg.git $GUTENBERG_DIR"
   exit 1
 fi
 

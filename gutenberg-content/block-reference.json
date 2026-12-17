@@ -1,11 +1,11 @@
 {
   "_meta": {
-    "generatedFrom": "WordPress 7.0 Gutenberg block-library/src block.json files",
-    "gutenbergDir": "/tmp/gutenberg",
-    "sourceBranch": "wp/7.0",
-    "sourceCommit": "a2a354cf35e5b69c3330d6c1cfd42d8dc2efb9fd",
-    "wordpressVersion": "7.0",
-    "totalBlocks": 121,
+    "generatedFrom": "WordPress 7.2 Gutenberg block-library/src block.json files",
+    "gutenbergDir": "../g72",
+    "sourceBranch": "wp/7.2",
+    "sourceCommit": "9398b25cb607f9c089d09612bd87bd594d3f0398",
+    "wordpressVersion": "7.2",
+    "totalBlocks": 116,
     "skipped": 0,
     "skippedNames": [],
     "categories": {
@@ -28,11 +28,10 @@
         "core/nextpage",
         "core/separator",
         "core/spacer",
+        "core/tab-list",
         "core/tab-panel",
-        "core/tab",
+        "core/tab-panels",
         "core/table-of-contents",
-        "core/tabs-menu-item",
-        "core/tabs-menu",
         "core/tabs",
         "core/text-columns"
       ],
@@ -139,12 +138,6 @@
       ],
       "Embeds": [
         "core/embed"
-      ],
-      "common": [
-        "core/form-input",
-        "core/form-submission-notification",
-        "core/form-submit-button",
-        "core/form"
       ]
     }
   },
@@ -193,7 +186,8 @@
           "padding": true
         },
         "typography": {
-          "fontSize": true
+          "fontSize": true,
+          "lineHeight": true
         }
       },
       "isContainer": false,
@@ -221,13 +215,17 @@
         "shadow": true,
         "color": {
           "background": true,
-          "gradients": true
+          "gradients": true,
+          "link": true,
+          "heading": true,
+          "button": true
         },
         "spacing": {
           "margin": [
             "top",
             "bottom"
           ],
+          "padding": true,
           "blockGap": true
         },
         "typography": {
@@ -274,7 +272,10 @@
         "allowedBlocks": true,
         "color": {
           "background": true,
-          "gradients": true
+          "gradients": true,
+          "link": true,
+          "heading": true,
+          "button": true
         },
         "spacing": {
           "padding": true,
@@ -328,7 +329,10 @@
         "shadow": true,
         "color": {
           "background": true,
-          "gradients": true
+          "gradients": true,
+          "link": true,
+          "heading": true,
+          "button": true
         },
         "spacing": {
           "padding": true,
@@ -441,6 +445,11 @@
       "supports": {
         "align": true,
         "anchor": true,
+        "color": {
+          "background": false,
+          "link": true,
+          "text": false
+        },
         "spacing": {
           "margin": true,
           "padding": true
@@ -475,6 +484,9 @@
         "align": true,
         "anchor": true,
         "html": false,
+        "shadow": {
+          "__experimentalSkipSerialization": true
+        },
         "color": {
           "text": false,
           "background": false
@@ -620,9 +632,6 @@
         },
         "gradient": {
           "type": "string"
-        },
-        "width": {
-          "type": "number"
         }
       },
       "supports": {
@@ -684,6 +693,7 @@
             "type": "flex"
           }
         },
+        "shadow": true,
         "color": {
           "gradients": true,
           "text": false
@@ -781,6 +791,7 @@
         "align": true,
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -791,7 +802,8 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textColumns": true
         }
       },
       "isContainer": false,
@@ -815,6 +827,7 @@
           "wide"
         ],
         "anchor": true,
+        "shadow": true,
         "color": {
           "text": true,
           "background": true,
@@ -1036,6 +1049,8 @@
         "html": false,
         "color": {
           "gradients": true,
+          "heading": true,
+          "button": true,
           "link": true
         },
         "spacing": {
@@ -1188,6 +1203,9 @@
           "gradients": true,
           "text": false
         },
+        "spacing": {
+          "padding": true
+        },
         "typography": {
           "fontSize": true,
           "lineHeight": true
@@ -1244,6 +1262,9 @@
           "gradients": true,
           "text": false
         },
+        "spacing": {
+          "padding": true
+        },
         "typography": {
           "fontSize": true,
           "lineHeight": true
@@ -1280,6 +1301,11 @@
         "color": {
           "gradients": true,
           "link": true
+        },
+        "spacing": {
+          "padding": true,
+          "margin": true,
+          "blockGap": true
         },
         "typography": {
           "fontSize": true,
@@ -1363,6 +1389,7 @@
         "html": false,
         "color": {
           "gradients": true,
+          "button": true,
           "heading": true,
           "link": true
         },
@@ -1470,6 +1497,17 @@
           "source": "attribute",
           "selector": "video",
           "attribute": "poster"
+        },
+        "allowedVideoProviders": {
+          "type": "array",
+          "default": [
+            "youtube",
+            "vimeo",
+            "videopress",
+            "animoto",
+            "tiktok",
+            "wordpress-tv"
+          ]
         }
       },
       "supports": {
@@ -1484,6 +1522,8 @@
         "color": {
           "heading": true,
           "text": true,
+          "link": true,
+          "button": true,
           "background": false,
           "enableContrastChecker": false
         },
@@ -1539,10 +1579,13 @@
         "layout": {
           "allowEditing": false
         },
+        "shadow": true,
         "allowedBlocks": true,
         "color": {
           "gradients": true,
-          "link": true
+          "link": true,
+          "heading": true,
+          "button": true
         },
         "spacing": {
           "margin": true,
@@ -1600,7 +1643,8 @@
         "align": true,
         "anchor": true,
         "spacing": {
-          "margin": true
+          "margin": true,
+          "padding": true
         }
       },
       "isContainer": false,
@@ -1669,6 +1713,7 @@
       "supports": {
         "align": true,
         "anchor": true,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true,
@@ -1677,6 +1722,10 @@
         "spacing": {
           "margin": true,
           "padding": true
+        },
+        "typography": {
+          "fontSize": true,
+          "lineHeight": true
         }
       },
       "isContainer": false,
@@ -1691,6 +1740,7 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "background": true,
           "link": true,
@@ -1707,145 +1757,6 @@
       },
       "isContainer": false,
       "isDynamic": true
-    },
-    "core/form-input": {
-      "name": "core/form-input",
-      "title": "Input Field",
-      "category": "common",
-      "description": "The basic building block for forms.",
-      "attributes": {
-        "type": {
-          "type": "string",
-          "default": "text"
-        },
-        "name": {
-          "type": "string"
-        },
-        "label": {
-          "type": "rich-text",
-          "default": "Label",
-          "source": "rich-text",
-          "selector": ".wp-block-form-input__label-content",
-          "role": "content"
-        },
-        "inlineLabel": {
-          "type": "boolean",
-          "default": false
-        },
-        "required": {
-          "type": "boolean",
-          "default": false,
-          "source": "attribute",
-          "selector": ".wp-block-form-input__input",
-          "attribute": "required"
-        },
-        "placeholder": {
-          "type": "string",
-          "source": "attribute",
-          "selector": ".wp-block-form-input__input",
-          "attribute": "placeholder",
-          "role": "content"
-        },
-        "value": {
-          "type": "string",
-          "default": "",
-          "source": "attribute",
-          "selector": "input",
-          "attribute": "value"
-        },
-        "visibilityPermissions": {
-          "type": "string",
-          "default": "all"
-        }
-      },
-      "supports": {
-        "anchor": true,
-        "spacing": {
-          "margin": [
-            "top",
-            "bottom"
-          ]
-        }
-      },
-      "isContainer": false,
-      "isDynamic": false
-    },
-    "core/form-submission-notification": {
-      "name": "core/form-submission-notification",
-      "title": "Form Submission Notification",
-      "category": "common",
-      "description": "Provide a notification message after the form has been submitted.",
-      "attributes": {
-        "type": {
-          "type": "string",
-          "default": "success"
-        }
-      },
-      "supports": {},
-      "isContainer": true,
-      "isDynamic": false
-    },
-    "core/form-submit-button": {
-      "name": "core/form-submit-button",
-      "title": "Form Submit Button",
-      "category": "common",
-      "description": "A submission button for forms.",
-      "attributes": {},
-      "supports": {},
-      "isContainer": false,
-      "isDynamic": false,
-      "allowedBlocks": [
-        "core/buttons",
-        "core/button"
-      ]
-    },
-    "core/form": {
-      "name": "core/form",
-      "title": "Form",
-      "category": "common",
-      "description": "A form.",
-      "attributes": {
-        "submissionMethod": {
-          "type": "string",
-          "default": "email"
-        },
-        "method": {
-          "type": "string",
-          "default": "post"
-        },
-        "action": {
-          "type": "string"
-        },
-        "email": {
-          "type": "string"
-        }
-      },
-      "supports": {
-        "anchor": true,
-        "color": {
-          "gradients": true,
-          "link": true
-        },
-        "spacing": {
-          "margin": true,
-          "padding": true
-        },
-        "typography": {
-          "fontSize": true,
-          "lineHeight": true
-        }
-      },
-      "isContainer": true,
-      "isDynamic": false,
-      "allowedBlocks": [
-        "core/paragraph",
-        "core/heading",
-        "core/form-input",
-        "core/form-submit-button",
-        "core/form-submission-notification",
-        "core/group",
-        "core/columns"
-      ]
     },
     "core/freeform": {
       "name": "core/freeform",
@@ -1879,6 +1790,9 @@
         "ids": {
           "type": "array",
           "default": []
+        },
+        "dynamicContent": {
+          "type": "object"
         },
         "navigationButtonType": {
           "type": "string",
@@ -1940,11 +1854,17 @@
         "layout": {
           "allowSwitching": false,
           "allowInheriting": false,
-          "allowEditing": false,
+          "allowEditing": true,
+          "allowOrientation": false,
+          "allowJustification": false,
+          "allowVerticalAlignment": false,
+          "allowWrap": false,
+          "allowSizingOnChildren": true,
           "default": {
             "type": "flex"
           }
         },
+        "shadow": true,
         "color": {
           "text": false,
           "background": true,
@@ -1953,10 +1873,13 @@
         "spacing": {
           "margin": true,
           "padding": true,
-          "blockGap": [
-            "horizontal",
-            "vertical"
-          ]
+          "blockGap": {
+            "sides": [
+              "horizontal",
+              "vertical"
+            ],
+            "__experimentalDefault": "var( --wp--style--gallery-gap-default, var( --gallery-block--gutter-size, var( --wp--style--block-gap, 0.5em ) ) )"
+          }
         }
       },
       "isContainer": true,
@@ -2012,11 +1935,15 @@
             "bottom"
           ],
           "padding": true,
-          "blockGap": true
+          "blockGap": [
+            "horizontal",
+            "vertical"
+          ]
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textColumns": true
         }
       },
       "isContainer": true,
@@ -2052,6 +1979,7 @@
         ],
         "anchor": true,
         "className": true,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -2064,6 +1992,8 @@
           "fontSize": true,
           "lineHeight": true,
           "textAlign": true,
+          "textIndent": true,
+          "textShadow": true,
           "fitText": true
         }
       },
@@ -2079,11 +2009,23 @@
         "label": {
           "type": "string",
           "role": "content"
+        },
+        "opensInNewTab": {
+          "type": "boolean",
+          "default": false
+        },
+        "description": {
+          "type": "string"
         }
       },
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
+        "spacing": {
+          "margin": true,
+          "padding": true
+        },
         "typography": {
           "fontSize": true,
           "lineHeight": true
@@ -2103,8 +2045,7 @@
       "attributes": {
         "content": {
           "type": "string",
-          "source": "raw",
-          "role": "content"
+          "role": "local"
         }
       },
       "supports": {
@@ -2123,6 +2064,18 @@
         "icon": {
           "type": "string",
           "role": "content"
+        },
+        "flipHorizontal": {
+          "type": "boolean",
+          "default": false
+        },
+        "flipVertical": {
+          "type": "boolean",
+          "default": false
+        },
+        "rotation": {
+          "type": "number",
+          "default": 0
         }
       },
       "supports": {
@@ -2133,10 +2086,10 @@
         ],
         "anchor": true,
         "html": false,
-        "color": {
-          "background": true,
-          "text": true
+        "shadow": {
+          "__experimentalSkipSerialization": true
         },
+        "color": {},
         "spacing": {
           "padding": true,
           "margin": true
@@ -2235,6 +2188,10 @@
           "source": "attribute",
           "selector": "figure > a",
           "attribute": "target"
+        },
+        "isDecorative": {
+          "type": "boolean",
+          "default": false
         }
       },
       "supports": {
@@ -2304,6 +2261,7 @@
         "align": true,
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -2356,14 +2314,6 @@
           "type": "boolean",
           "default": false
         },
-        "postLayout": {
-          "type": "string",
-          "default": "list"
-        },
-        "columns": {
-          "type": "number",
-          "default": 3
-        },
         "order": {
           "type": "string",
           "default": "desc"
@@ -2405,13 +2355,18 @@
         "align": true,
         "anchor": true,
         "html": false,
+        "layout": true,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
         },
         "spacing": {
           "margin": true,
-          "padding": true
+          "padding": true,
+          "blockGap": {
+            "__experimentalDefault": "1.25em"
+          }
         },
         "typography": {
           "fontSize": true,
@@ -2440,6 +2395,8 @@
       "supports": {
         "anchor": true,
         "className": false,
+        "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true,
@@ -2495,8 +2452,13 @@
         }
       },
       "supports": {
+        "align": [
+          "wide",
+          "full"
+        ],
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -2534,6 +2496,7 @@
       "supports": {
         "anchor": true,
         "className": true,
+        "shadow": true,
         "color": {
           "background": true,
           "text": false,
@@ -2560,6 +2523,8 @@
       "attributes": {
         "latex": {
           "type": "string",
+          "source": "text",
+          "selector": "math annotation[encoding=\"application/x-tex\"]",
           "role": "content"
         },
         "mathML": {
@@ -2571,6 +2536,7 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true
         },
@@ -2685,11 +2651,13 @@
         ],
         "anchor": true,
         "html": false,
+        "shadow": true,
         "allowedBlocks": true,
         "color": {
           "gradients": true,
           "heading": true,
-          "link": true
+          "link": true,
+          "button": true
         },
         "spacing": {
           "margin": true,
@@ -2731,7 +2699,7 @@
       "name": "core/more",
       "title": "More",
       "category": "Design",
-      "description": "Content before this block will be shown in the excerpt on your archives page.",
+      "description": "Content before this block is shown in the excerpt on blog and archive pages. Where a theme shows the full content instead, visitors get a “Read more” link to the rest of the post.",
       "attributes": {
         "customText": {
           "type": "string",
@@ -2752,7 +2720,7 @@
     },
     "core/navigation-link": {
       "name": "core/navigation-link",
-      "title": "Custom Link",
+      "title": "Navigation Link",
       "category": "Design",
       "description": "Add a page, link, or another item to your navigation.",
       "attributes": {
@@ -2829,11 +2797,13 @@
         }
       },
       "supports": {
+        "shadow": true,
         "color": {
           "gradients": false
         },
         "spacing": {
-          "padding": true
+          "padding": true,
+          "margin": true
         },
         "typography": {
           "fontSize": true,
@@ -2881,11 +2851,18 @@
         },
         "isTopLevelItem": {
           "type": "boolean"
+        },
+        "isParentSubmenu": {
+          "type": "boolean",
+          "default": true
         }
       },
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": {
+          "__experimentalSkipSerialization": true
+        },
         "typography": {
           "fontSize": true,
           "lineHeight": true
@@ -3089,15 +3066,12 @@
         "parentPageID": {
           "type": "integer",
           "default": 0
-        },
-        "isNested": {
-          "type": "boolean",
-          "default": false
         }
       },
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "text": true,
           "background": true,
@@ -3153,6 +3127,7 @@
         ],
         "anchor": true,
         "className": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -3167,6 +3142,7 @@
           "textAlign": true,
           "textColumns": true,
           "textIndent": true,
+          "textShadow": true,
           "fitText": true
         }
       },
@@ -3200,32 +3176,40 @@
           "role": "local"
         },
         "id": {
-          "type": "number"
-        },
-        "uniqueId": {
-          "type": "string"
+          "type": "number",
+          "role": "content"
         },
         "src": {
-          "type": "string"
+          "type": "string",
+          "role": "content"
         },
         "type": {
           "type": "string",
           "default": "audio"
         },
         "album": {
-          "type": "string"
+          "type": "string",
+          "role": "content"
         },
         "artist": {
-          "type": "string"
+          "type": "string",
+          "role": "content"
         },
         "image": {
-          "type": "string"
+          "type": "string",
+          "role": "content"
+        },
+        "imageAlt": {
+          "type": "string",
+          "role": "content"
         },
         "length": {
-          "type": "string"
+          "type": "string",
+          "role": "content"
         },
         "title": {
-          "type": "string"
+          "type": "string",
+          "role": "content"
         }
       },
       "supports": {
@@ -3243,9 +3227,6 @@
       "category": "Media",
       "description": "Embed a simple playlist.",
       "attributes": {
-        "currentTrack": {
-          "type": "string"
-        },
         "type": {
           "type": "string",
           "default": "audio"
@@ -3262,6 +3243,10 @@
           "type": "boolean",
           "default": true
         },
+        "showPlayButtonArtwork": {
+          "type": "boolean",
+          "default": false
+        },
         "showArtists": {
           "type": "boolean",
           "default": true
@@ -3270,6 +3255,34 @@
           "type": "boolean",
           "default": true
         },
+        "showTrackLength": {
+          "type": "boolean",
+          "default": true
+        },
+        "waveformStyle": {
+          "type": "string",
+          "default": "bars",
+          "enum": [
+            "bars",
+            "mirror",
+            "line",
+            "blocks",
+            "dots",
+            "seekbar"
+          ]
+        },
+        "waveformColor": {
+          "type": "string"
+        },
+        "waveformGradient": {
+          "type": "string"
+        },
+        "waveformBackgroundColor": {
+          "type": "string"
+        },
+        "waveformBackgroundGradient": {
+          "type": "string"
+        },
         "caption": {
           "type": "string"
         }
@@ -3277,6 +3290,7 @@
       "supports": {
         "align": true,
         "anchor": true,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -3284,6 +3298,9 @@
         "spacing": {
           "margin": true,
           "padding": true
+        },
+        "typography": {
+          "fontSize": true
         }
       },
       "isContainer": true,
@@ -3311,7 +3328,9 @@
         "typography": {
           "fontSize": true,
           "lineHeight": true,
-          "textAlign": true
+          "textAlign": true,
+          "textColumns": true,
+          "textIndent": true
         }
       },
       "isContainer": false,
@@ -3466,6 +3485,7 @@
         "anchor": true,
         "html": false,
         "color": {
+          "button": true,
           "gradients": true,
           "heading": true,
           "link": true
@@ -3528,8 +3548,10 @@
         "anchor": true,
         "html": false,
         "layout": true,
+        "shadow": true,
         "color": {
           "gradients": true,
+          "button": true,
           "heading": true,
           "link": true
         },
@@ -3540,7 +3562,8 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true
         }
       },
       "isContainer": false,
@@ -3555,9 +3578,6 @@
         "datetime": {
           "type": "string",
           "role": "content"
-        },
-        "textAlign": {
-          "type": "string"
         },
         "format": {
           "type": "string"
@@ -3581,7 +3601,8 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true
         }
       },
       "isContainer": false,
@@ -3593,9 +3614,6 @@
       "category": "Theme",
       "description": "Display the excerpt.",
       "attributes": {
-        "textAlign": {
-          "type": "string"
-        },
         "moreText": {
           "type": "string",
           "role": "content"
@@ -3612,6 +3630,7 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -3623,6 +3642,7 @@
         "typography": {
           "fontSize": true,
           "lineHeight": true,
+          "textAlign": true,
           "textColumns": true
         }
       },
@@ -3719,9 +3739,6 @@
       "category": "Theme",
       "description": "Displays the next or previous post link that is adjacent to the current post.",
       "attributes": {
-        "textAlign": {
-          "type": "string"
-        },
         "type": {
           "type": "string",
           "default": "next"
@@ -3750,12 +3767,20 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": {
+          "__experimentalSkipSerialization": true
+        },
         "color": {
           "link": true
         },
+        "spacing": {
+          "margin": true,
+          "padding": true
+        },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true
         }
       },
       "isContainer": false,
@@ -3775,9 +3800,12 @@
         "anchor": true,
         "html": false,
         "layout": true,
+        "shadow": true,
         "color": {
           "gradients": true,
-          "link": true
+          "link": true,
+          "heading": true,
+          "button": true
         },
         "spacing": {
           "margin": true,
@@ -3821,6 +3849,7 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -3860,6 +3889,7 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true
         },
@@ -3882,9 +3912,6 @@
       "category": "Theme",
       "description": "Displays the title of a post, page, or any other content-type.",
       "attributes": {
-        "textAlign": {
-          "type": "string"
-        },
         "level": {
           "type": "number",
           "default": 2
@@ -3907,6 +3934,9 @@
           "type": "string",
           "default": "_self",
           "role": "content"
+        },
+        "placeholder": {
+          "type": "string"
         }
       },
       "supports": {
@@ -3916,6 +3946,7 @@
         ],
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -3926,7 +3957,9 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true,
+          "fitText": true
         }
       },
       "isContainer": false,
@@ -3947,8 +3980,10 @@
       },
       "supports": {
         "anchor": true,
+        "shadow": true,
         "color": {
-          "gradients": true
+          "gradients": true,
+          "link": true
         },
         "spacing": {
           "padding": true,
@@ -3979,9 +4014,6 @@
           "source": "rich-text",
           "selector": "cite",
           "role": "content"
-        },
-        "textAlign": {
-          "type": "string"
         }
       },
       "supports": {
@@ -3992,6 +4024,7 @@
           "full"
         ],
         "anchor": true,
+        "shadow": true,
         "color": {
           "gradients": true,
           "background": true,
@@ -4003,7 +4036,9 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true,
+          "textIndent": true
         }
       },
       "isContainer": false,
@@ -4019,9 +4054,16 @@
         "align": true,
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
-          "link": true
+          "link": true,
+          "heading": true,
+          "button": true
+        },
+        "spacing": {
+          "padding": true,
+          "margin": true
         },
         "typography": {
           "fontSize": true,
@@ -4146,6 +4188,11 @@
           "gradients": true,
           "link": true
         },
+        "spacing": {
+          "padding": true,
+          "margin": true,
+          "blockGap": true
+        },
         "typography": {
           "fontSize": true,
           "lineHeight": true
@@ -4166,9 +4213,6 @@
       "description": "Display the query title.",
       "attributes": {
         "type": {
-          "type": "string"
-        },
-        "textAlign": {
           "type": "string"
         },
         "level": {
@@ -4203,7 +4247,8 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true
         }
       },
       "isContainer": false,
@@ -4227,6 +4272,7 @@
         ],
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true
         },
@@ -4267,7 +4313,8 @@
             "inherit": true,
             "taxQuery": null,
             "parents": [],
-            "format": []
+            "format": [],
+            "excludeCurrent": null
           }
         },
         "tagName": {
@@ -4289,7 +4336,10 @@
         ],
         "anchor": true,
         "html": false,
-        "layout": true
+        "layout": true,
+        "spacing": {
+          "blockGap": true
+        }
       },
       "isContainer": true,
       "isDynamic": true
@@ -4329,11 +4379,13 @@
         "layout": {
           "allowEditing": false
         },
+        "shadow": true,
         "allowedBlocks": true,
         "color": {
           "gradients": true,
           "heading": true,
-          "link": true
+          "link": true,
+          "button": true
         },
         "spacing": {
           "blockGap": true,
@@ -4378,6 +4430,7 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "text": true
@@ -4448,6 +4501,7 @@
         "align": true,
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "background": true,
           "text": true,
@@ -4503,9 +4557,9 @@
           "type": "object",
           "default": {}
         },
-        "isSearchFieldHidden": {
-          "type": "boolean",
-          "default": false
+        "tagName": {
+          "type": "string",
+          "default": ""
         }
       },
       "supports": {
@@ -4516,11 +4570,15 @@
         ],
         "anchor": true,
         "html": false,
+        "shadow": {
+          "__experimentalSkipSerialization": true
+        },
         "color": {
           "gradients": true
         },
         "spacing": {
-          "margin": true
+          "margin": true,
+          "padding": true
         },
         "typography": {
           "fontSize": true,
@@ -4665,9 +4723,6 @@
       "category": "Theme",
       "description": "Describe in a few words what this site is about. This is important for search results, sharing on social media, and gives overall clarity to visitors.",
       "attributes": {
-        "textAlign": {
-          "type": "string"
-        },
         "level": {
           "type": "number",
           "default": 0
@@ -4692,6 +4747,7 @@
         ],
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true
         },
@@ -4701,7 +4757,9 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true,
+          "fitText": true
         }
       },
       "isContainer": false,
@@ -4729,9 +4787,6 @@
             6
           ]
         },
-        "textAlign": {
-          "type": "string"
-        },
         "isLink": {
           "type": "boolean",
           "default": true,
@@ -4750,6 +4805,7 @@
         ],
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -4760,7 +4816,9 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true,
+          "fitText": true
         }
       },
       "isContainer": false,
@@ -4849,6 +4907,7 @@
             "type": "flex"
           }
         },
+        "shadow": true,
         "color": {
           "enableContrastChecker": false,
           "background": true,
@@ -4920,55 +4979,55 @@
       "isContainer": false,
       "isDynamic": false
     },
-    "core/tab-panel": {
-      "name": "core/tab-panel",
-      "title": "Tab Panel",
+    "core/tab-list": {
+      "name": "core/tab-list",
+      "title": "Tab List",
       "category": "Design",
-      "description": "Container for tab panel content in a tabbed interface.",
-      "attributes": {},
+      "description": "Display the tab buttons for a tabbed interface.",
+      "attributes": {
+        "tabs": {
+          "type": "array",
+          "default": [],
+          "source": "query",
+          "selector": "button"
+        }
+      },
       "supports": {
-        "anchor": false,
         "html": false,
         "layout": {
           "default": {
             "type": "flex",
-            "flexWrap": "nowrap",
-            "justifyContent": "stretch",
-            "orientation": "vertical"
+            "flexWrap": "wrap"
           },
-          "allowSwitching": false,
           "allowVerticalAlignment": false,
           "allowOrientation": false,
-          "allowJustification": true,
-          "allowSizingOnChildren": false
+          "allowWrap": false
+        },
+        "shadow": {
+          "__experimentalSkipSerialization": true
         },
         "color": {
           "background": true,
-          "text": true,
-          "heading": true,
-          "link": true
+          "text": true
         },
         "spacing": {
-          "blockGap": false,
           "padding": true,
-          "margin": true
+          "blockGap": true
         },
         "typography": {
-          "fontSize": true
+          "fontSize": true,
+          "lineHeight": true
         }
       },
-      "isContainer": true,
+      "isContainer": false,
       "isDynamic": false,
       "parent": [
         "core/tabs"
-      ],
-      "allowedBlocks": [
-        "core/tab"
       ]
     },
-    "core/tab": {
-      "name": "core/tab",
-      "title": "Tab",
+    "core/tab-panel": {
+      "name": "core/tab-panel",
+      "title": "Tab Panel",
       "category": "Design",
       "description": "Content for a tab in a tabbed interface.",
       "attributes": {
@@ -4981,22 +5040,59 @@
         "anchor": true,
         "html": false,
         "layout": true,
+        "shadow": true,
         "color": {
           "background": true,
+          "button": true,
+          "heading": true,
+          "link": true,
           "text": true
         },
         "spacing": {
           "blockGap": true,
-          "padding": true,
-          "margin": false
+          "padding": true
         },
         "typography": {
-          "fontSize": true
+          "fontSize": true,
+          "lineHeight": true
+        }
+      },
+      "isContainer": true,
+      "isDynamic": false,
+      "parent": [
+        "core/tab-panels"
+      ]
+    },
+    "core/tab-panels": {
+      "name": "core/tab-panels",
+      "title": "Tab Panels",
+      "category": "Design",
+      "description": "Container for tab panel content in a tabbed interface.",
+      "attributes": {},
+      "supports": {
+        "html": false,
+        "shadow": true,
+        "color": {
+          "background": true,
+          "text": true,
+          "heading": true,
+          "button": true,
+          "link": true
+        },
+        "spacing": {
+          "padding": true
+        },
+        "typography": {
+          "fontSize": true,
+          "lineHeight": true
         }
       },
       "isContainer": false,
       "isDynamic": false,
       "parent": [
+        "core/tabs"
+      ],
+      "allowedBlocks": [
         "core/tab-panel"
       ]
     },
@@ -5006,10 +5102,6 @@
       "category": "Design",
       "description": "Summarize your post with a list of headings. Add HTML anchors to Heading blocks to link them here.",
       "attributes": {
-        "headings": {
-          "type": "array",
-          "default": []
-        },
         "onlyIncludeCurrentPage": {
           "type": "boolean",
           "default": false
@@ -5025,6 +5117,7 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "text": true,
           "background": true,
@@ -5037,7 +5130,8 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true
         }
       },
       "isContainer": false,
@@ -5082,7 +5176,8 @@
         "align": true,
         "anchor": true,
         "color": {
-          "gradients": true
+          "gradients": true,
+          "link": true
         },
         "spacing": {
           "margin": true,
@@ -5090,7 +5185,8 @@
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true
         }
       },
       "isContainer": false,
@@ -5106,102 +5202,6 @@
           "label": "Stripes",
           "isDefault": false
         }
-      ]
-    },
-    "core/tabs-menu-item": {
-      "name": "core/tabs-menu-item",
-      "title": "Tab Menu Item",
-      "category": "Design",
-      "description": "A single tab button in the tabs menu. Used as a template for styling all tab buttons.",
-      "attributes": {
-        "activeBackgroundColor": {
-          "type": "string"
-        },
-        "customActiveBackgroundColor": {
-          "type": "string"
-        },
-        "activeTextColor": {
-          "type": "string"
-        },
-        "customActiveTextColor": {
-          "type": "string"
-        },
-        "hoverBackgroundColor": {
-          "type": "string"
-        },
-        "customHoverBackgroundColor": {
-          "type": "string"
-        },
-        "hoverTextColor": {
-          "type": "string"
-        },
-        "customHoverTextColor": {
-          "type": "string"
-        }
-      },
-      "supports": {
-        "html": false,
-        "layout": {
-          "allowEditing": false
-        },
-        "shadow": true,
-        "color": {
-          "background": true,
-          "text": true
-        },
-        "spacing": {
-          "padding": true
-        },
-        "typography": {
-          "fontSize": true,
-          "textAlign": true
-        }
-      },
-      "isContainer": false,
-      "isDynamic": false,
-      "parent": [
-        "core/tabs-menu"
-      ]
-    },
-    "core/tabs-menu": {
-      "name": "core/tabs-menu",
-      "title": "Tabs Menu",
-      "category": "Design",
-      "description": "Display the tab buttons for a tabbed interface.",
-      "attributes": {},
-      "supports": {
-        "html": false,
-        "layout": {
-          "default": {
-            "type": "flex",
-            "flexWrap": "nowrap",
-            "orientation": "horizontal"
-          },
-          "allowSwitching": false,
-          "allowVerticalAlignment": true,
-          "allowJustification": true,
-          "allowOrientation": true
-        },
-        "color": {
-          "background": true,
-          "text": true
-        },
-        "spacing": {
-          "padding": true,
-          "margin": true,
-          "blockGap": true
-        },
-        "typography": {
-          "fontSize": true
-        }
-      },
-      "isContainer": false,
-      "isDynamic": false,
-      "parent": [
-        "core/tabs"
-      ],
-      "allowedBlocks": [
-        "core/tabs-menu-item"
       ]
     },
     "core/tabs": {
@@ -5224,22 +5224,15 @@
         "anchor": true,
         "html": false,
         "layout": {
-          "default": {
-            "type": "flex",
-            "flexWrap": "nowrap",
-            "justifyContent": "stretch",
-            "verticalAlignment": "stretch",
-            "orientation": "vertical"
-          },
-          "allowSwitching": false,
-          "allowVerticalAlignment": true,
-          "allowJustification": true,
-          "allowOrientation": true,
-          "allowSizingOnChildren": true
+          "allowEditing": false
         },
+        "shadow": true,
         "color": {
           "text": true,
-          "background": true
+          "background": true,
+          "heading": true,
+          "button": true,
+          "link": true
         },
         "spacing": {
           "blockGap": true,
@@ -5247,14 +5240,15 @@
           "padding": true
         },
         "typography": {
-          "fontSize": true
+          "fontSize": true,
+          "lineHeight": true
         }
       },
       "isContainer": true,
       "isDynamic": false,
       "allowedBlocks": [
-        "core/tabs-menu",
-        "core/tab-panel"
+        "core/tab-list",
+        "core/tab-panels"
       ]
     },
     "core/tag-cloud": {
@@ -5288,6 +5282,12 @@
         "align": true,
         "anchor": true,
         "html": false,
+        "shadow": true,
+        "color": {
+          "background": true,
+          "link": true,
+          "text": false
+        },
         "spacing": {
           "margin": true,
           "padding": true
@@ -5358,15 +5358,18 @@
       "supports": {
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true
         },
         "spacing": {
+          "margin": true,
           "padding": true
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true
         }
       },
       "isContainer": false,
@@ -5385,6 +5388,7 @@
         ],
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "link": true
         },
@@ -5407,9 +5411,6 @@
       "category": "Theme",
       "description": "Displays the name of a taxonomy term.",
       "attributes": {
-        "textAlign": {
-          "type": "string"
-        },
         "level": {
           "type": "number",
           "default": 0
@@ -5429,16 +5430,19 @@
         ],
         "anchor": true,
         "html": false,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
         },
         "spacing": {
-          "padding": true
+          "padding": true,
+          "margin": true
         },
         "typography": {
           "fontSize": true,
-          "lineHeight": true
+          "lineHeight": true,
+          "textAlign": true
         }
       },
       "isContainer": false,
@@ -5458,9 +5462,12 @@
         "anchor": true,
         "html": false,
         "layout": true,
+        "shadow": true,
         "color": {
           "gradients": true,
-          "link": true
+          "link": true,
+          "heading": true,
+          "button": true
         },
         "spacing": {
           "margin": true,
@@ -5508,7 +5515,12 @@
         ],
         "anchor": true,
         "html": false,
-        "layout": true
+        "layout": true,
+        "spacing": {
+          "padding": true,
+          "margin": true,
+          "blockGap": true
+        }
       },
       "isContainer": false,
       "isDynamic": true
@@ -5555,6 +5567,7 @@
       },
       "supports": {
         "anchor": true,
+        "shadow": true,
         "color": {
           "gradients": true,
           "link": true
@@ -5566,7 +5579,10 @@
         "typography": {
           "fontSize": true,
           "lineHeight": true,
-          "textAlign": true
+          "textAlign": true,
+          "textColumns": true,
+          "textIndent": true,
+          "fitText": true
         }
       },
       "isContainer": false,
@@ -5637,6 +5653,12 @@
           "attribute": "src",
           "role": "content"
         },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
         "playsInline": {
           "type": "boolean",
           "source": "attribute",
@@ -5652,6 +5674,9 @@
       "supports": {
         "align": true,
         "anchor": true,
+        "shadow": {
+          "__experimentalSkipSerialization": true
+        },
         "spacing": {
           "margin": true,
           "padding": true

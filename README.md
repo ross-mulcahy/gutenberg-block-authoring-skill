@@ -1,15 +1,15 @@
 # gutenberg-block-authoring
 
-A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that generates valid WordPress Gutenberg block markup for WordPress 7.0. Produces serialized content that pastes directly into the block editor without triggering block recovery or validation errors.
+A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that generates valid WordPress Gutenberg block markup for WordPress 7.2. Produces serialized content that pastes directly into the block editor without triggering block recovery or validation errors.
 
-## WordPress 7.0 Status
+## WordPress 7.2 Status
 
-This repo validates against the Gutenberg `wp/7.0` branch at `a2a354cf35e5b69c3330d6c1cfd42d8dc2efb9fd`, the source identified by WordPress.org for WordPress 7.0's block editor packages.
+This repo validates against the Gutenberg `wp/7.2` branch at `9398b25cb607f9c089d09612bd87bd594d3f0398`. Content from 7.0 and 7.1 remains valid except for the changes listed under "WordPress 7.2 Changes" in SKILL.md (tabs restructure, removed form blocks, `textAlign` as a typography support).
 
 ## Quick Start
 
 ```sh
-git clone https://github.com/yourusername/gutenberg-block-authoring-skill.git
+git clone https://github.com/ross-mulcahy/gutenberg-block-authoring-skill.git
 cd gutenberg-block-authoring-skill
 ./install.sh
 ```
@@ -22,13 +22,13 @@ When Claude detects you're working on Gutenberg content (posts, pages, templates
 
 The skill covers:
 
-- **50+ core blocks** with exact attributes, types, defaults, and copy-paste examples
+- **90+ core blocks** with exact attributes, types, defaults, and copy-paste examples
 - **Serialization grammar** — block delimiters, JSON attributes, HTML structure, class names
 - **Color and style patterns** — named colors, custom hex, font sizes, alignment, spacing
 - **Content patterns** — hero sections, CTAs, FAQs, pricing tables, image galleries
 - **Template patterns** — single post, archive, search, 404, header, footer
 - **Query loops** — `wp:query`, `wp:post-template`, pagination, taxonomy filters
-- **WordPress 7.0 additions** — viewport block visibility metadata, block-level custom CSS, breadcrumbs, icon, navigation overlay close, accordion, tabs, and terms query references
+- **WordPress 7.0 additions** — viewport block visibility metadata, block-level custom CSS, breadcrumbs, icon, navigation overlay close, accordion, tabs (`tab-list` / `tab-panels`), playlist, and terms query references
 - **Validated gotchas** — every rule was tested in a real Gutenberg editor and confirmed working
 
 ### Blocks Covered
@@ -115,7 +115,7 @@ node validate-blocks.js --skill
 To run the complete test suite against Gutenberg source:
 
 ```sh
-git clone --depth 1 --branch wp/7.0 https://github.com/WordPress/gutenberg.git /tmp/gutenberg
+git clone --depth 1 --branch wp/7.2 https://github.com/WordPress/gutenberg.git /tmp/gutenberg
 bash test.sh
 ```
 
