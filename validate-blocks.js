@@ -303,9 +303,16 @@ if (args.includes('--skill')) {
   const pathIdx = args.indexOf('--path');
   const skillPath = pathIdx !== -1 && args[pathIdx + 1]
     ? args[pathIdx + 1]
-    : path.join(__dirname, 'gutenberg-content', 'SKILL.md');
-  const markdown = fs.readFileSync(skillPath, 'utf8');
-  const codeBlocks = extractCodeBlocks(markdown);
+    : null;
+  const sources = skillPath
+    ? [{ file: path.basename(skillPath), text: fs.readFileSync(skillPath, 'utf8') }]
+    : require('./skill-files').readSkillFiles();
+  const codeBlocks = [];
+  for (const { file, text } of sources) {
+    for (const cb of extractCodeBlocks(text)) {
+      codeBlocks.push({ ...cb, index: codeBlocks.length + 1, file, lineNum: cb.lineNum });
+    }
+  }
 
   console.log(`=== Block Markup Validation (SKILL.md) ===\n`);
   console.log(`Code blocks found: ${codeBlocks.length}`);
@@ -321,11 +328,11 @@ if (args.includes('--skill')) {
   let totalWarnings = 0;
   const failedBlocks = [];
 
-  for (const { code, index, lineNum } of codeBlocks) {
+  for (const { code, index, lineNum, file } of codeBlocks) {
     // Skip code blocks that are just JSON or grammar examples
     if (!code.includes('<!-- wp:')) continue;
 
-    const result = validateMarkup(code, `Code block #${index} (line ${lineNum})`);
+    const result = validateMarkup(code, `Code block #${index} (${file || "SKILL.md"} line ${lineNum})`);
     totalBlocks += result.blockCount;
 
     const errs = result.errors.filter(e => e.level === 'error');
@@ -334,7 +341,7 @@ if (args.includes('--skill')) {
     totalWarnings += warns.length;
 
     if (errs.length > 0) {
-      failedBlocks.push({ index, lineNum, errors: errs, warnings: warns });
+      failedBlocks.push({ index, lineNum, file, errors: errs, warnings: warns });
     }
   }
 
@@ -343,7 +350,7 @@ if (args.includes('--skill')) {
   } else {
     console.log(`FAILED: ${failedBlocks.length} code block(s) with errors\n`);
     for (const fb of failedBlocks) {
-      console.log(`--- Code block #${fb.index} (SKILL.md line ${fb.lineNum}) ---`);
+      console.log(`--- Code block #${fb.index} (${fb.file || 'SKILL.md'} line ${fb.lineNum}) ---`);
       for (const e of fb.errors) {
         console.log(`  ✗ ${e.msg}`);
       }

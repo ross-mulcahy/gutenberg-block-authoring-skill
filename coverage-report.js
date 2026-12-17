@@ -1,6 +1,6 @@
 const ref = require('./gutenberg-content/block-reference.json');
 const fs = require('fs');
-const skill = fs.readFileSync('./gutenberg-content/SKILL.md', 'utf8');
+const skill = require('./skill-files').readSkillText(); // SKILL.md + reference/*.md
 
 const allBlocks = Object.keys(ref.blocks).sort();
 const total = allBlocks.length;
