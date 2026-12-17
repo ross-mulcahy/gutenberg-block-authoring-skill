@@ -143,11 +143,23 @@ async function main() {
   console.log('=== Round-Trip Block Validation ===\n');
   console.log(`Starting WordPress Playground on port ${PLAYGROUND_PORT}...`);
 
+  // Playground serves over plain HTTP, so Application Password (Basic) auth is
+  // rejected with 401. A blueprint mu-plugin authenticates REST requests as admin.
+  const blueprintPath = path.join(require('os').tmpdir(), `gba-blueprint-${process.pid}.json`);
+  fs.writeFileSync(blueprintPath, JSON.stringify({
+    steps: [{
+      step: 'writeFile',
+      path: '/wordpress/wp-content/mu-plugins/roundtrip-auth.php',
+      data: "<?php add_filter( 'determine_current_user', function () { return 1; }, 99 );",
+    }],
+  }));
+
   // Start Playground
   const playground = spawn('npx', [
     '@wp-playground/cli', 'server',
     '--port', String(PLAYGROUND_PORT),
     '--wp', 'latest',
+    '--blueprint', blueprintPath,
   ], {
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: false,

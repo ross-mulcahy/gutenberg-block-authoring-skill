@@ -1,6 +1,6 @@
 {
   "name": "gutenberg-block-authoring-skill",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A Claude Code skill for generating valid WordPress Gutenberg block markup",
   "scripts": {
     "validate": "node validate-blocks.js --skill",
