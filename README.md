@@ -22,7 +22,7 @@ When Claude detects you're working on Gutenberg content (posts, pages, templates
 
 The skill covers:
 
-- **90+ core blocks** with exact attributes, types, defaults, and copy-paste examples
+- **All 116 core blocks** with exact attributes, types, defaults, and copy-paste examples
 - **Serialization grammar** — block delimiters, JSON attributes, HTML structure, class names
 - **Color and style patterns** — named colors, custom hex, font sizes, alignment, spacing
 - **Content patterns** — hero sections, CTAs, FAQs, pricing tables, image galleries
