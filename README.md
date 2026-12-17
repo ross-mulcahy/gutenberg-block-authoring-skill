@@ -4,7 +4,7 @@ A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that gener
 
 ## WordPress 7.2 Status
 
-This repo validates against the Gutenberg `wp/7.2` branch at `9398b25cb607f9c089d09612bd87bd594d3f0398`. Content from 7.0 and 7.1 remains valid except for the changes listed under "WordPress 7.2 Changes" in SKILL.md (tabs restructure, removed form blocks, `textAlign` as a typography support).
+This repo validates against the Gutenberg `wp/7.2` branch at `9398b25cb607f9c089d09612bd87bd594d3f0398`. Content from 7.0 and 7.1 remains valid except for the changes listed under "WordPress 7.2 Changes" in `reference/gotchas-and-constraints.md` (tabs restructure, removed form blocks, `textAlign` as a typography support).
 
 ## Quick Start
 
@@ -58,11 +58,11 @@ The skill covers:
 ```sh
 # Global
 mkdir -p ~/.claude/skills/gutenberg-block-authoring
-cp gutenberg-content/SKILL.md ~/.claude/skills/gutenberg-block-authoring/
+cp -R gutenberg-content/SKILL.md gutenberg-content/reference gutenberg-content/block-reference.json ~/.claude/skills/gutenberg-block-authoring/
 
 # Project-scoped
 mkdir -p .claude/skills/gutenberg-block-authoring
-cp gutenberg-content/SKILL.md .claude/skills/gutenberg-block-authoring/
+cp -R gutenberg-content/SKILL.md gutenberg-content/reference gutenberg-content/block-reference.json .claude/skills/gutenberg-block-authoring/
 ```
 
 ## Usage
@@ -127,8 +127,16 @@ Use `GUTENBERG_DIR=/path/to/gutenberg bash test.sh` to validate against a differ
 
 ```
 gutenberg-content/
-  SKILL.md              # The skill file (source of truth)
+  SKILL.md              # Short hub: serialization grammar, navigation, top gotchas
+  reference/            # Loaded on demand, one level deep from SKILL.md
+    core-blocks.md
+    styles-and-static-blocks.md
+    theme-blocks.md
+    content-patterns.md
+    template-patterns.md
+    gotchas-and-constraints.md
   block-reference.json  # Extracted block schemas from Gutenberg source
+skill-files.js          # Collects SKILL.md + reference/*.md for the validators
 validate-blocks.js      # Block markup validator
 validate-skill.js       # SKILL.md documentation validator
 validate-roundtrip.js   # WordPress Playground round-trip validator

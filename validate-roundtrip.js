@@ -18,7 +18,7 @@ const path = require('path');
 const http = require('http');
 
 const PLAYGROUND_PORT = 9400;
-const SKILL_PATH = path.join(__dirname, 'gutenberg-content', 'SKILL.md');
+const { readSkillFiles } = require('./skill-files');
 
 function extractCodeBlocks(markdown) {
   const pattern = /```html\n([\s\S]*?)```/g;
@@ -125,8 +125,12 @@ async function main() {
 
   let codeBlocks;
   if (args.includes('--skill')) {
-    const markdown = fs.readFileSync(SKILL_PATH, 'utf8');
-    codeBlocks = extractCodeBlocks(markdown);
+    codeBlocks = [];
+    for (const { file, text } of readSkillFiles()) {
+      for (const cb of extractCodeBlocks(text)) {
+        codeBlocks.push({ ...cb, index: codeBlocks.length + 1, file });
+      }
+    }
   } else if (args.includes('--file')) {
     const filePath = args[args.indexOf('--file') + 1];
     codeBlocks = [{ code: fs.readFileSync(filePath, 'utf8'), index: 1, lineNum: 1 }];
@@ -184,8 +188,8 @@ async function main() {
   let failed = 0;
   const failures = [];
 
-  for (const { code, index, lineNum } of codeBlocks) {
-    const label = `#${index} (line ${lineNum})`;
+  for (const { code, index, lineNum, file } of codeBlocks) {
+    const label = `#${index} (${file ? file + ' ' : ''}line ${lineNum})`;
     try {
       const result = await validateViaRoundtrip(code, label);
       if (result.error) {

@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * Validates the SKILL.md examples against source block.json schemas
+ * Validates the SKILL.md and reference/*.md examples against source block.json schemas
  */
 
 const fs = require('fs');
 const path = require('path');
 
-const SKILL_PATH = path.join(__dirname, 'gutenberg-content', 'SKILL.md');
+const { readSkillText } = require('./skill-files');
 const GUTENBERG_DIR = process.env.GUTENBERG_DIR || '/tmp/gutenberg';
 const BLOCK_LIB_SRC = path.join(GUTENBERG_DIR, 'packages/block-library/src');
 
-const skill = fs.readFileSync(SKILL_PATH, 'utf8');
+const skill = readSkillText(); // SKILL.md + reference/*.md
 const errors = [];
 const warnings = [];
 const ignoredExampleNames = new Set(['block-name', 'name', 'core/paragraph']);

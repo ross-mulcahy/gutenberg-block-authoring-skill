@@ -10,8 +10,8 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 SOURCE="$SCRIPT_DIR/gutenberg-content"
 
-if [ ! -f "$SOURCE/SKILL.md" ]; then
-  echo "Error: SKILL.md not found in $SOURCE"
+if [ ! -f "$SOURCE/SKILL.md" ] || [ ! -d "$SOURCE/reference" ]; then
+  echo "Error: SKILL.md or reference/ not found in $SOURCE"
   exit 1
 fi
 
@@ -24,7 +24,10 @@ else
 fi
 
 mkdir -p "$DEST"
+rm -rf "$DEST/reference"
 cp "$SOURCE/SKILL.md" "$DEST/SKILL.md"
+cp -R "$SOURCE/reference" "$DEST/reference"
+cp "$SOURCE/block-reference.json" "$DEST/block-reference.json"
 
 echo "Done. Skill installed to $DEST"
 echo ""
